@@ -3,34 +3,303 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Apuntes Interactivos - Sistemas de Control (547353)</title>
+  <title>Apuntes Interactivos — Conversión Electromecánica (CEM)</title>
+
   <!-- Librería KaTeX para renderizar ecuaciones LaTeX -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
-    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });"></script>
+
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #1e293b; }
-    h1 { color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
-    .card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px 20px; margin: 16px 0; background: #f8fafc; }
-    a.btn { display: inline-block; margin-top: 8px; padding: 8px 14px; background: #2563eb; color: white; text-decoration: none; border-radius: 6px; font-weight: 500; }
-    a.btn:hover { background: #1d4ed8; }
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --msps-accent: #0369a1;
+      --mcc-accent: #b45309;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 28px 20px;
+      border-bottom: 4px solid #f59e0b;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fbbf24;
+      margin-bottom: 6px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      line-height: 1.25;
+    }
+
+    header p {
+      margin: 8px 0 0;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+    }
+
+    main {
+      padding: 28px 20px 48px;
+    }
+
+    .formulas-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .formula-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      overflow-x: auto;
+    }
+
+    .formula-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    section {
+      margin-top: 28px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      color: var(--ink);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #ffffff;
+    }
+
+    .badge-msps { background: var(--msps-accent); }
+    .badge-mcc { background: var(--mcc-accent); }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: var(--surface);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+
+    .card p {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: #334155;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+    }
+
+    a.btn {
+      display: inline-block;
+      padding: 8px 15px;
+      background: var(--primary);
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background 0.15s ease;
+    }
+
+    a.btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .card-pending {
+      background: #f8fafc;
+      border-style: dashed;
+      opacity: 0.85;
+    }
+
+    .btn-disabled {
+      display: inline-block;
+      padding: 8px 15px;
+      background: #e2e8f0;
+      color: #64748b;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body>
-  <h1>Sistemas de Control — Material Interactivo Certamen 2</h1>
-  <p>Ecuación característica del lazo cerrado: $$1 + l(s) = 0$$</p>
 
-  <div class="card">
-    <h3>1. Diagrama de Bloques: Lazo Abierto, $l(s)$ y Lazo Cerrado</h3>
-    <p>Visualización interactiva de $h_{yy_d}(s)$ y rechazo a perturbaciones $p(s)$.</p>
-    <a class="btn" href="lazos.html">Abrir simulador</a>
-  </div>
+  <header>
+    <div class="container">
+      <div class="eyebrow">Universidad de Concepción · Depto. de Ingeniería Eléctrica · CEM</div>
+      <h1>Conversión Electromecánica — Resoluciones Interactivas</h1>
+      <p>Material de estudio paso a paso para Máquinas Sincrónicas de Polos Salientes y Máquinas de Corriente Continua.</p>
+    </div>
+  </header>
 
-  <div class="card">
-    <h3>2. Laboratorio de Sensibilidad del Lazo ($S_\alpha^h$)</h3>
-    <p>Efecto de variaciones en la planta ($\Delta k_1$) frente a fallas en el sensor ($\Delta k_{st}$).</p>
-    <a class="btn" href="sensibilidad.html">Abrir simulador</a>
-  </div>
+  <main class="container">
+
+    <!-- Resumen rápido de ecuaciones clave -->
+    <div class="formulas-bar">
+      <div class="formula-box">
+        <div class="formula-label">Potencia Eléctrica — Polos Salientes (MSPS)</div>
+        $$P(\delta) = \frac{E_f V_t}{X_d}\sin\delta + \frac{V_t^2}{2}\left(\frac{1}{X_q} - \frac{1}{X_d}\right)\sin(2\delta)$$
+      </div>
+      <div class="formula-box">
+        <div class="formula-label">Conversión Electromecánica — Máquinas de CC</div>
+        $$E_a = k_a \Phi \omega_m \qquad;\qquad T_{em} = k_a \Phi I_a$$
+      </div>
+    </div>
+
+    <!-- ===============================================================
+         SECCIÓN 1: MÁQUINAS SINCRÓNICAS DE POLOS SALIENTES (MSPS)
+         =============================================================== -->
+    <section>
+      <h2 class="section-title">
+        <span class="badge badge-msps">MSPS</span>
+        Máquinas Sincrónicas de Polos Salientes
+      </h2>
+
+      <!-- Ejercicio 1 (Activo) -->
+      <div class="card">
+        <h3>1. Problema 8 (Listado MS): Operación como Motor y Generador de Polos Salientes</h3>
+        <p>
+          Resolución guiada con teoría de doble reacción de Blondel, cálculo de $E_Q$ y $\delta$, descomposición en ejes $d$-$q$ ($I_d$, $I_q$), f.e.m. $E_f$ y separación de potencia de excitación vs. reluctancia.
+        </p>
+        <div class="tags">
+          <span class="tag">Ejes d-q</span>
+          <span class="tag">Diagrama Fasorial Animado</span>
+          <span class="tag">Curva P(δ)</span>
+          <span class="tag">Motor y Generador</span>
+        </div>
+        <a class="btn" href="msps_problema8.html">Abrir resolución interactiva</a>
+      </div>
+
+      <!-- PLANTILLA PARA AGREGAR MÁS EJERCICIOS DE MSPS:
+      <div class="card">
+        <h3>2. Problema X (Listado MS): Título del ejercicio</h3>
+        <p>Breve descripción de los conceptos y cálculos trabajados.</p>
+        <div class="tags">
+          <span class="tag">Concepto 1</span>
+          <span class="tag">Concepto 2</span>
+        </div>
+        <a class="btn" href="msps_problemaX.html">Abrir resolución interactiva</a>
+      </div>
+      -->
+    </section>
+
+    <!-- ===============================================================
+         SECCIÓN 2: MÁQUINAS DE CORRIENTE CONTINUA (MCC)
+         =============================================================== -->
+    <section>
+      <h2 class="section-title">
+        <span class="badge badge-mcc">MCC</span>
+        Máquinas de Corriente Continua
+      </h2>
+
+      <!-- Tarjeta de espera hasta agregar el primer ejercicio de MCC -->
+      <div class="card card-pending">
+        <h3>1. Próximo ejercicio de Máquinas de Corriente Continua</h3>
+        <p>
+          Espacio listo para agregar ejercicios interactivos de excitación independiente, derivación (shunt), serie, compuesta, curva de magnetización y control de velocidad.
+        </p>
+        <div class="tags">
+          <span class="tag">Conmutación</span>
+          <span class="tag">Ecuación de Armadura</span>
+          <span class="tag">Curva Torque-Velocidad</span>
+        </div>
+        <span class="btn-disabled">Pendiente por crear</span>
+      </div>
+
+      <!-- PLANTILLA PARA AGREGAR EJERCICIOS DE MCC:
+      <div class="card">
+        <h3>1. Problema X (Listado MCC): Título del ejercicio</h3>
+        <p>Breve descripción del circuito equivalente y parámetros resueltos.</p>
+        <div class="tags">
+          <span class="tag">Shunt / Serie</span>
+          <span class="tag">Torque-Velocidad</span>
+        </div>
+        <a class="btn" href="mcc_problemaX.html">Abrir resolución interactiva</a>
+      </div>
+      -->
+    </section>
+
+  </main>
 </body>
 </html>
