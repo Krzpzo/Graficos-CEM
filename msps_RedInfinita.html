@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resolución Interactiva: MSPS Sincronizada a Red Infinita (Cálculo de fp y Carácter)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- KaTeX 0.16.11 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Google Fonts: Inter y JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .transition-smooth {
+      transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] .chevron-icon {
+      transform: rotate(180deg);
+    }
+    .chevron-icon {
+      transition: transform 0.25s ease;
+    }
+    .katex {
+      font-size: 1.03em;
+    }
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.2rem 0;
+      margin: 0.35rem 0;
+    }
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -28;
+      }
+    }
+    .animate-flow {
+      animation: dashFlow 1.1s linear infinite;
+    }
+    @keyframes phasorReveal {
+      0% {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    .phasor-new {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: phasorReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    input[type="range"] {
+      accent-color: #4f46e5;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       ENCABEZADO OSCURO INSTITUCIONAL UdeC + BARRA DE PROGRESO
+       ===================================================================== -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-400">
+            <span>Universidad de Concepción · Conversión Electromecánica · MSPS</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5">
+            Resolución Interactiva: MSPS Sincronizada a Red Infinita (Cálculo de fp y Carácter)
+          </h1>
+        </div>
+
+        <!-- Barra de progreso de autoevaluación -->
+        <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between sm:justify-end gap-4 shrink-0">
+          <div class="min-w-[185px]">
+            <div class="flex items-center justify-between text-xs font-bold mb-1">
+              <span class="text-slate-300">Autoevaluación</span>
+              <span id="progress-text" class="text-emerald-400 font-mono-code">0 / 5 pasos verificados</span>
+            </div>
+            <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+              <div id="progress-bar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 0%;"></div>
+            </div>
+          </div>
+          <button onclick="resetAllQuiz()"
+            class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold text-slate-200 transition border border-slate-600">
+            Reiniciar
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       CONTENIDO PRINCIPAL
+       ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+
+    <!-- TARJETA RESUMEN DEL ENUNCIADO Y DATOS CLAVE -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <details open>
+        <summary class="px-5 py-3.5 cursor-pointer flex items-center justify-between bg-slate-50/90 hover:bg-slate-100 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-0.5 rounded-md bg-slate-900 text-amber-400 text-xs font-extrabold uppercase tracking-wider">Enunciado</span>
+            <span class="font-bold text-slate-900 text-sm sm:text-base">MSPS Trifásica Sincronizada a Red Infinita — Determinar fp y Carácter</span>
+          </div>
+          <svg class="chevron-icon w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+          </svg>
+        </summary>
+        <div class="px-5 py-4 space-y-3 text-sm text-slate-700 leading-relaxed border-t border-slate-100">
+          <p>
+            "Una Máquina Sincrónica (MS), trifásica, tiene los valores de reactancia de eje directo y cuadratura de $X_d = 1\text{ pu}$, $X_q = 0.6\text{ pu}$. La corriente de campo se ajusta de manera de producir un voltaje de circuito abierto de $1\text{ pu}$. Luego de lo anterior, la MS se sincroniza a una red infinita de voltaje $1\text{ pu}$ tomando de la red una corriente de $0.9\text{ pu}$. Despreciar la resistencia de armadura y las pérdidas rotacionales. Determinar el factor de potencia a la que opera la MS y su carácter."
+          </p>
+          <div class="flex flex-wrap gap-1.5 pt-1 font-mono-code text-[11px]">
+            <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 font-bold border border-rose-200">Xd = 1.0 pu</span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">Xq = 0.6 pu</span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-900 font-bold border border-emerald-300">Ef = 1.0 pu</span>
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 font-bold border border-slate-200">Vt = 1.0 pu</span>
+            <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 font-bold border border-blue-200">Ia = 0.9 pu</span>
+            <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800 font-bold border border-indigo-200">Modo: Motor Sincrónico</span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 font-bold border border-amber-200">Ra = 0</span>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- BARRA DE NAVEGACIÓN HORIZONTAL DE LOS 5 PASOS -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-500">
+          Avanza por los 5 pasos y observa cómo se construye el diagrama fasorial:
+        </h2>
+        <span id="badge-active-step" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">
+          Paso 1 activo · Modelo de Blondel (d-q)
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+        <button id="step-btn-1" onclick="selectStep(1)"
+          class="text-left p-3 rounded-xl border-2 border-blue-600 bg-blue-50/90 shadow-sm transition-smooth flex flex-col justify-between">
+          <div class="flex items-center justify-between w-full gap-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700">Paso 1</span>
+            <span id="step-check-1" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200/80 text-slate-600">Pendiente</span>
+          </div>
+          <div class="font-bold text-slate-900 mt-1 text-xs leading-snug">Modo Motor y Blondel ($d$-$q$)</div>
+        </button>
+
+        <button id="step-btn-2" onclick="selectStep(2)"
+          class="text-left p-3 rounded-xl border-2 border-slate-200 hover:border-orange-400 bg-white transition-smooth flex flex-col justify-between">
+          <div class="flex items-center justify-between w-full gap-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-600">Paso 2</span>
+            <span id="step-check-2" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200/80 text-slate-600">Pendiente</span>
+          </div>
+          <div class="font-bold text-slate-900 mt-1 text-xs leading-snug">Cuadrática en $\cos\delta$ y $\delta$</div>
+        </button>
+
+        <button id="step-btn-3" onclick="selectStep(3)"
+          class="text-left p-3 rounded-xl border-2 border-slate-200 hover:border-emerald-400 bg-white transition-smooth flex flex-col justify-between">
+          <div class="flex items-center justify-between w-full gap-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Paso 3</span>
+            <span id="step-check-3" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200/80 text-slate-600">Pendiente</span>
+          </div>
+          <div class="font-bold text-slate-900 mt-1 text-xs leading-snug">Corrientes $I_d$, $I_q$ y ángulo $\gamma$</div>
+        </button>
+
+        <button id="step-btn-4" onclick="selectStep(4)"
+          class="text-left p-3 rounded-xl border-2 border-slate-200 hover:border-purple-400 bg-white transition-smooth flex flex-col justify-between">
+          <div class="flex items-center justify-between w-full gap-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-700">Paso 4</span>
+            <span id="step-check-4" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200/80 text-slate-600">Pendiente</span>
+          </div>
+          <div class="font-bold text-slate-900 mt-1 text-xs leading-snug">Ángulo $\phi$, $fp$ y Carácter</div>
+        </button>
+
+        <button id="step-btn-5" onclick="selectStep(5)"
+          class="text-left p-3 rounded-xl border-2 border-slate-200 hover:border-rose-400 bg-white transition-smooth flex flex-col justify-between">
+          <div class="flex items-center justify-between w-full gap-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">Paso 5</span>
+            <span id="step-check-5" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200/80 text-slate-600">Pendiente</span>
+          </div>
+          <div class="font-bold text-slate-900 mt-1 text-xs leading-snug">Verificación $P$, $Q$ y $E_Q$</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         LAYOUT DIVIDIDO EN ESCRITORIO (7 cols izquierda + 5 cols derecha sticky)
+         =================================================================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- ===============================================================
+           COLUMNA IZQUIERDA (7 cols): CONTENIDO PEDAGÓGICO EN 4 BLOQUES
+           =============================================================== -->
+      <div class="lg:col-span-7 space-y-5">
+
+        <!-- 1. TEORÍA FÍSICA Y ¿POR QUÉ USAMOS ESTAS ECUACIONES? -->
+        <section id="theory-card" class="bg-white rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-blue-600 p-5 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span id="theory-icon" class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-extrabold text-sm">⚡</span>
+            <div>
+              <span id="theory-kicker" class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700">
+                1. Teoría Física y ¿Por qué usamos estas ecuaciones?
+              </span>
+              <h3 id="theory-title" class="font-extrabold text-slate-900 text-base"></h3>
+            </div>
+          </div>
+          <div id="theory-body" class="text-sm text-slate-700 leading-relaxed space-y-2.5"></div>
+        </section>
+
+        <!-- 2. FÓRMULAS APLICADAS EN ESTE PASO -->
+        <section id="formula-card" class="rounded-2xl shadow-sm border-2 border-blue-200 bg-blue-50/50 p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span id="formula-label" class="text-xs font-extrabold uppercase tracking-wider text-blue-800">
+              2. Fórmulas Aplicadas en este Paso
+            </span>
+            <span id="formula-stage-tag" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white border border-blue-200 text-blue-800">
+              Paso 1 de 5
+            </span>
+          </div>
+          <div id="formula-body" class="text-slate-900 text-sm space-y-2 overflow-x-auto"></div>
+        </section>
+
+        <!-- 3. AUTOEVALUACIÓN NUMÉRICA -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">3. Autoevaluación Numérica</span>
+              <h3 id="quiz-title" class="font-extrabold text-slate-900 text-sm sm:text-base">Verifica tus resultados de este paso</h3>
+            </div>
+            <span id="quiz-status-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 shrink-0">Pendiente</span>
+          </div>
+
+          <div id="quiz-inputs-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+          <!-- Selector visual de carácter (solo visible en Paso 4) -->
+          <div id="quiz-character-wrapper" class="hidden space-y-2 pt-1">
+            <label class="block text-xs font-bold text-slate-700">¿Cuál es el carácter del factor de potencia?</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button type="button" id="char-btn-ind" onclick="selectCharacterChoice('ind')"
+                class="px-3 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:border-amber-400 text-xs font-bold text-slate-700 transition">
+                Inductivo (en atraso)
+              </button>
+              <button type="button" id="char-btn-uni" onclick="selectCharacterChoice('uni')"
+                class="px-3 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:border-emerald-400 text-xs font-bold text-slate-700 transition">
+                Unitario (fp = 1)
+              </button>
+              <button type="button" id="char-btn-cap" onclick="selectCharacterChoice('cap')"
+                class="px-3 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:border-cyan-400 text-xs font-bold text-slate-700 transition">
+                Capacitivo (en adelanto)
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="verifyCurrentStep()"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-sm">
+              Verificar
+            </button>
+            <button onclick="toggleHint()"
+              class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">
+              Pista
+            </button>
+          </div>
+
+          <div id="quiz-hint" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed"></div>
+          <div id="quiz-feedback" class="hidden p-3.5 rounded-xl text-xs font-semibold leading-relaxed"></div>
+        </section>
+
+        <!-- 4. ACORDEÓN DE DESARROLLO COMPLETO -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <details id="derivation-details">
+            <summary class="px-5 py-3.5 cursor-pointer flex items-center justify-between bg-slate-50 hover:bg-slate-100 transition text-sm font-bold text-indigo-700">
+              <span id="derivation-summary-text">Ver desarrollo completo paso a paso</span>
+              <svg class="chevron-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+            <div id="derivation-body" class="px-5 py-4 space-y-3 text-sm text-slate-700 border-t border-slate-100 leading-relaxed"></div>
+          </details>
+        </section>
+
+        <!-- BOTONES DE NAVEGACIÓN -->
+        <div class="flex items-center justify-between pt-1">
+          <button id="btn-prev-step" onclick="changeStep(-1)"
+            class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-bold transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed">
+            ← Anterior
+          </button>
+          <button id="btn-next-step" onclick="changeStep(1)"
+            class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed">
+            Siguiente →
+          </button>
+        </div>
+
+      </div>
+
+      <!-- ===============================================================
+           COLUMNA DERECHA (5 cols, STICKY): LABORATORIO VISUAL ANIMADO
+           =============================================================== -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-4 space-y-4">
+
+          <!-- MÓDULO 1: ROTOR DE POLOS SALIENTES ANIMADO (SVG) -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                1. Rotor de Polos Salientes Animado (Modo Motor)
+              </h3>
+              <button id="btn-toggle-rotor" onclick="toggleRotorAnim()"
+                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">
+                ⏸ Pausar
+              </button>
+            </div>
+
+            <div class="w-full rounded-xl bg-slate-50 border border-slate-200 overflow-hidden p-1">
+              <svg id="rotor-svg" viewBox="0 0 420 205" class="w-full h-auto select-none">
+                <defs>
+                  <marker id="r-arr-stator" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0f172a" />
+                  </marker>
+                  <marker id="r-arr-rotor" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e11d48" />
+                  </marker>
+                </defs>
+
+                <!-- Estator circular + bobinas simbólicas -->
+                <circle cx="135" cy="103" r="88" fill="#cbd5e1" stroke="#64748b" stroke-width="2" />
+                <circle cx="135" cy="103" r="69" fill="#f8fafc" stroke="#475569" stroke-width="1.5" />
+
+                <!-- 6 ranuras/bobinas simbólicas del estator trifásico -->
+                <g stroke="#475569" stroke-width="1.2">
+                  <circle cx="135" cy="24" r="5" fill="#3b82f6" />
+                  <circle cx="135" cy="182" r="5" fill="#3b82f6" />
+                  <circle cx="203" cy="63" r="5" fill="#f59e0b" />
+                  <circle cx="67" cy="143" r="5" fill="#f59e0b" />
+                  <circle cx="203" cy="143" r="5" fill="#10b981" />
+                  <circle cx="67" cy="63" r="5" fill="#10b981" />
+                </g>
+
+                <!-- Grupo rotatorio del rotor de 2 polos salientes -->
+                <g id="rotor-group" transform="translate(135, 103) rotate(0)">
+                  <!-- Eje +d (vertical hacia arriba = polo N) y Eje +q (horizontal) -->
+                  <line x1="0" y1="-82" x2="0" y2="82" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="4 3" />
+                  <line x1="-82" y1="0" x2="82" y2="0" stroke="#059669" stroke-width="1.4" stroke-dasharray="4 3" />
+
+                  <!-- Cuerpo metálico de 2 polos salientes -->
+                  <path d="M -25,-54 A 59,59 0 0,1 25,-54 L 18,-23 L 18,23 L 25,54 A 59,59 0 0,1 -25,54 L -18,23 L -18,-23 Z"
+                    fill="#e2e8f0" stroke="#334155" stroke-width="2" />
+
+                  <!-- Polos N (rojo) y S (azul) -->
+                  <text x="0" y="-39" text-anchor="middle" font-size="13" font-weight="800" fill="#be123c">N</text>
+                  <text x="0" y="47" text-anchor="middle" font-size="13" font-weight="800" fill="#1d4ed8">S</text>
+
+                  <!-- Eje central -->
+                  <circle cx="0" cy="0" r="7" fill="#475569" />
+
+                  <!-- Vector eje +d del rotor -->
+                  <line x1="0" y1="0" x2="0" y2="-74" stroke="#e11d48" stroke-width="2.6" marker-end="url(#r-arr-rotor)" />
+                </g>
+
+                <!-- Vector campo rotatorio del estator Fs (adelantado en δ respecto al rotor) -->
+                <g id="stator-field-group" transform="translate(135, 103) rotate(0)">
+                  <line x1="0" y1="0" x2="0" y2="-84" stroke="#0f172a" stroke-width="2.8" marker-end="url(#r-arr-stator)" />
+                </g>
+
+                <!-- Arco del ángulo δ entre Fs y el polo del rotor -->
+                <path id="rotor-delta-arc" d="" fill="none" stroke="#ea580c" stroke-width="2.4" />
+
+                <!-- Panel lateral de telemetría rápida -->
+                <g transform="translate(240, 22)">
+                  <rect x="0" y="0" width="168" height="160" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
+                  <text x="12" y="22" font-size="10" font-weight="800" fill="#64748b">TELEMETRÍA EN VIVO</text>
+                  <text x="12" y="44" font-size="11" font-weight="700" fill="#0f172a">Modo: <tspan fill="#4f46e5">Motor Sincrónico</tspan></text>
+                  <text x="12" y="64" font-size="11" font-weight="700" fill="#0f172a">Ángulo δ: <tspan id="rotor-tel-delta" font-family="JetBrains Mono" fill="#ea580c">32.15°</tspan></text>
+                  <text x="12" y="84" font-size="11" font-weight="700" fill="#0f172a">Carácter: <tspan id="rotor-tel-char" fill="#d97706">INDUCTIVO</tspan></text>
+
+                  <line x1="12" y1="98" x2="156" y2="98" stroke="#e2e8f0" stroke-width="1" />
+                  <circle cx="18" cy="114" r="4" fill="#0f172a" />
+                  <text x="28" y="118" font-size="10" font-weight="700" fill="#334155">Fs (Estator, adelanta)</text>
+                  <circle cx="18" cy="132" r="4" fill="#e11d48" />
+                  <text x="28" y="136" font-size="10" font-weight="700" fill="#334155">Eje +d (Polo N, atrasa)</text>
+                  <circle cx="18" cy="150" r="4" fill="#059669" />
+                  <text x="28" y="154" font-size="10" font-weight="700" fill="#334155">Eje +q (Interpolar, Ef)</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <!-- MÓDULO 2: DIAGRAMA FASORIAL ESTRICTAMENTE PROGRESIVO -->
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                2. Diagrama Fasorial Progresivo
+              </h3>
+              <span id="phasor-step-label" class="text-[11px] font-extrabold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">
+                Paso 1 de 5
+              </span>
+            </div>
+
+            <!-- Controles compactos sobre el SVG -->
+            <div class="flex flex-wrap items-center justify-between gap-1.5 bg-slate-50 p-2 rounded-xl border border-slate-200">
+              <div class="flex items-center gap-1">
+                <button id="layer-all" onclick="setPhasorLayer('all')"
+                  class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-indigo-600 text-white transition">Completo</button>
+                <button id="layer-voltages" onclick="setPhasorLayer('voltages')"
+                  class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition">Solo Voltajes</button>
+                <button id="layer-currents" onclick="setPhasorLayer('currents')"
+                  class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition">Corrientes d-q</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button id="btn-phasor-ref" onclick="togglePhasorRef()"
+                  class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 transition">
+                  Ref: Eje q horizontal (Apuntes)
+                </button>
+                <button onclick="replayPhasorAnimation()" title="Repetir animación de este paso"
+                  class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition">
+                  ↺ Repetir
+                </button>
+                <button onclick="openPhasorModal()"
+                  class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-slate-900 hover:bg-slate-800 text-white transition">
+                  🔍 Ampliar
+                </button>
+              </div>
+            </div>
+
+            <!-- Contenedor SVG -->
+            <div class="w-full rounded-xl bg-slate-50 border border-slate-200 p-1 overflow-hidden">
+              <svg id="phasor-svg" viewBox="0 0 680 460" class="w-full h-auto select-none"></svg>
+            </div>
+
+            <!-- Banda descriptiva de qué se acaba de revelar -->
+            <div id="phasor-added-banner" class="p-2.5 rounded-xl bg-indigo-50/90 border border-indigo-200 text-[11.5px] text-indigo-950 leading-snug"></div>
+
+            <!-- Chips Interactivos de Inspección (SIN spoilers de pasos futuros) -->
+            <div class="space-y-1.5">
+              <div id="phasor-chips" class="flex flex-wrap items-center gap-1.5"></div>
+              <div id="phasor-info-bar" class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 min-h-[34px] flex items-center">
+                Pasa el cursor o haz clic en un chip para resaltar ese fasor y ver su significado físico.
+              </div>
+            </div>
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <!-- MÓDULO 3: SIMULADOR GEOMÉTRICO DEL TRIÁNGULO DE POTENCIAS (P, Q, S) -->
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>
+                3. Triángulo de Potencias Animado ($P, Q, S$)
+              </h3>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-tri-ref" onclick="toggleTriRef()"
+                  class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 transition">
+                  Ref. Ejercicio: ON
+                </button>
+                <span id="exp-char-badge" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-amber-100 text-amber-800">
+                  INDUCTIVO
+                </span>
+              </div>
+            </div>
+
+            <!-- Lienzo Canvas HiDPI del Triángulo de Potencias -->
+            <div class="w-full h-[250px] rounded-xl bg-slate-50 border border-slate-200 p-1">
+              <canvas id="canvas-triangle" class="w-full h-full block"></canvas>
+            </div>
+
+            <!-- Conmutador de Modo de Control: Modo Máquina (δ, Ef) vs Modo Directo (P, Q, S) -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div class="grid grid-cols-2 gap-1.5 bg-slate-200/70 p-1 rounded-lg">
+                <button id="tab-tri-machine" onclick="setTriMode('machine')"
+                  class="py-1.5 px-2 rounded-md text-[11px] font-extrabold bg-white text-indigo-700 shadow-sm transition">
+                  Modo Máquina (δ, Ef)
+                </button>
+                <button id="tab-tri-direct" onclick="setTriMode('direct')"
+                  class="py-1.5 px-2 rounded-md text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">
+                  Modo Directo (P, Q, S)
+                </button>
+              </div>
+
+              <!-- PANEL 1: MODO MÁQUINA (δ, Ef) -->
+              <div id="panel-tri-machine" class="space-y-2">
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-700">Ángulo de carga $|\delta|$:</span>
+                    <span id="exp-delta-val" class="font-mono-code font-extrabold text-indigo-700">32.15°</span>
+                  </div>
+                  <input id="slider-delta" type="range" min="0" max="70" step="0.25" value="32.15"
+                    oninput="onMachineSliderInput()" class="w-full h-1.5 bg-slate-300 rounded-lg cursor-pointer" />
+                </div>
+
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-700">Excitación $E_f$ (pu):</span>
+                    <span id="exp-ef-val" class="font-mono-code font-extrabold text-emerald-700">1.00 pu</span>
+                  </div>
+                  <input id="slider-ef" type="range" min="0.50" max="1.80" step="0.01" value="1.00"
+                    oninput="onMachineSliderInput()" class="w-full h-1.5 bg-slate-300 rounded-lg cursor-pointer" />
+                </div>
+
+                <!-- Presets rápidos del Modo Máquina -->
+                <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+                  <button onclick="applyMachinePreset(32.15, 1.00)"
+                    class="px-2 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-900 text-[10.5px] font-bold transition">
+                    Ejercicio (δ=32.15°, Ef=1.0)
+                  </button>
+                  <button onclick="applyMachinePreset(32.15, 1.404)"
+                    class="px-2 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[10.5px] font-bold transition">
+                    fp = 1 (Ef=1.404)
+                  </button>
+                  <button onclick="applyMachinePreset(32.15, 1.65)"
+                    class="px-2 py-1.5 rounded-lg bg-cyan-100 hover:bg-cyan-200 text-cyan-900 text-[10.5px] font-bold transition">
+                    Sobreexcitado (Ef=1.65)
+                  </button>
+                  <button onclick="applyMachinePreset(32.15, 0.70)"
+                    class="px-2 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10.5px] font-bold transition">
+                    Subexcitado (Ef=0.70)
+                  </button>
+                </div>
+              </div>
+
+              <!-- PANEL 2: MODO DIRECTO (P, Q, S) -->
+              <div id="panel-tri-direct" class="hidden space-y-2">
+                <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                  <span class="text-[11px] font-bold text-slate-700">Fijar $S$ constante (Rotar $\phi$)</span>
+                  <button id="btn-lock-s" onclick="toggleLockS()"
+                    class="px-2.5 py-1 rounded-md text-[10.5px] font-extrabold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">
+                    Libre
+                  </button>
+                </div>
+
+                <!-- Slider P -->
+                <div class="space-y-0.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-emerald-700">Potencia Activa $P$:</span>
+                    <span id="dir-p-val" class="font-mono-code font-extrabold text-emerald-700">0.832 pu</span>
+                  </div>
+                  <input id="slider-dir-p" type="range" min="0.00" max="1.25" step="0.01" value="0.83"
+                    oninput="onDirectPInput(this.value)" class="w-full h-1.5 bg-slate-300 rounded-lg cursor-pointer" />
+                </div>
+
+                <!-- Slider Q -->
+                <div class="space-y-0.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-amber-700">Potencia Reactiva $Q_{\text{abs}}$:</span>
+                    <span id="dir-q-val" class="font-mono-code font-extrabold text-amber-700">+0.342 pu</span>
+                  </div>
+                  <input id="slider-dir-q" type="range" min="-1.00" max="1.00" step="0.01" value="0.34"
+                    oninput="onDirectQInput(this.value)" class="w-full h-1.5 bg-slate-300 rounded-lg cursor-pointer" />
+                </div>
+
+                <!-- Slider S -->
+                <div class="space-y-0.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-indigo-800">Potencia Aparente $S$ (Escala):</span>
+                    <span id="dir-s-val" class="font-mono-code font-extrabold text-indigo-800">0.900 pu</span>
+                  </div>
+                  <input id="slider-dir-s" type="range" min="0.20" max="1.40" step="0.01" value="0.90"
+                    oninput="onDirectSInput(this.value)" class="w-full h-1.5 bg-slate-300 rounded-lg cursor-pointer" />
+                </div>
+
+                <!-- Slider φ (visible cuando S está fijo) -->
+                <div id="dir-phi-wrap" class="hidden space-y-0.5 pt-0.5 border-t border-slate-200">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-purple-700">Ángulo $\phi$ sobre círculo $S$:</span>
+                    <span id="dir-phi-val" class="font-mono-code font-extrabold text-purple-700">+22.34°</span>
+                  </div>
+                  <input id="slider-dir-phi" type="range" min="-75" max="75" step="0.5" value="22.3"
+                    oninput="onDirectPhiInput(this.value)" class="w-full h-1.5 bg-slate-300 rounded-lg cursor-pointer" />
+                </div>
+
+                <button onclick="resetDirectToExercise()"
+                  class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10.5px] font-bold transition">
+                  Volver al Ejercicio (P=0.8325, Q=+0.3421, S=0.900)
+                </button>
+              </div>
+
+              <!-- Telemetría en tiempo real -->
+              <div class="grid grid-cols-3 gap-1.5 text-center font-mono-code text-[11px] pt-1">
+                <div class="bg-white border border-slate-200 rounded-lg py-1">
+                  <span class="block text-[9.5px] text-slate-500">P (pu)</span>
+                  <strong id="tel-p" class="text-emerald-700">0.832</strong>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-lg py-1">
+                  <span class="block text-[9.5px] text-slate-500">Qabs (pu)</span>
+                  <strong id="tel-q" class="text-amber-600">+0.342</strong>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-lg py-1">
+                  <span class="block text-[9.5px] text-slate-500">S (pu)</span>
+                  <strong id="tel-s" class="text-indigo-800">0.900</strong>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-lg py-1">
+                  <span class="block text-[9.5px] text-slate-500">fp = cos φ</span>
+                  <strong id="tel-fp" class="text-slate-900">0.925</strong>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-lg py-1">
+                  <span class="block text-[9.5px] text-slate-500">φ (°)</span>
+                  <strong id="tel-phi" class="text-purple-700">+22.3°</strong>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-lg py-1">
+                  <span class="block text-[9.5px] text-slate-500">Ia (pu)</span>
+                  <strong id="tel-ia" class="text-blue-700">0.900</strong>
+                </div>
+              </div>
+
+              <!-- Interpretación geométrica dinámica -->
+              <div id="tri-interpret" class="text-[11px] text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 leading-snug">
+                Triángulo en zona inductiva (+Q): la máquina absorbe reactivos de la red (fp = 0.925 en atraso).
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       MODAL DE AMPLIACIÓN DEL DIAGRAMA FASORIAL
+       ===================================================================== -->
+  <div id="phasor-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4" onclick="if(event.target === this) closePhasorModal()">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Inspector de Alta Nitidez · MSPS</span>
+          <h3 id="modal-phasor-title" class="text-base font-extrabold">Diagrama Fasorial Progresivo — Paso 1 de 5</h3>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-lg">
+            <button id="m-layer-all" onclick="setPhasorLayer('all')" class="px-2.5 py-1 rounded text-xs font-bold bg-indigo-600 text-white">Completo</button>
+            <button id="m-layer-voltages" onclick="setPhasorLayer('voltages')" class="px-2.5 py-1 rounded text-xs font-bold text-slate-300 hover:text-white">Solo Voltajes</button>
+            <button id="m-layer-currents" onclick="setPhasorLayer('currents')" class="px-2.5 py-1 rounded text-xs font-bold text-slate-300 hover:text-white">Corrientes d-q</button>
+          </div>
+          <button id="m-btn-ref" onclick="togglePhasorRef()"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-950 hover:bg-amber-200 transition">
+            Ref: Eje q horizontal (Apuntes)
+          </button>
+          <button onclick="replayPhasorAnimation()"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white transition">
+            ↺ Repetir
+          </button>
+          <button onclick="closePhasorModal()"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition">
+            ✕ Cerrar
+          </button>
+        </div>
+      </div>
+      <div class="p-4 bg-slate-50 flex-1 overflow-auto flex items-center justify-center">
+        <svg id="phasor-svg-modal" viewBox="0 0 680 460" class="w-full max-w-4xl h-auto select-none bg-white rounded-xl border border-slate-200 shadow-sm"></svg>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTES EXACTAS DEL EJERCICIO
+    // =========================================================================
+    const EX = {
+      Xd: 1.0,
+      Xq: 0.6,
+      Ef: 1.0,
+      Vt: 1.0,
+      Ia: 0.9,
+      cosDelta: 0.8466775,
+      deltaDeg: 32.1483,
+      sinDelta: 0.53211,
+      Vq: 0.84668,
+      Vd: 0.53211,
+      Iq: 0.88685,
+      Id: 0.15332,
+      gammaDeg: 9.8087,
+      phiDeg: 22.3396,
+      fp: 0.92495,
+      Pexc: 0.53211,
+      Prel: 0.30035,
+      P: 0.83246,
+      Qabs: 0.34209,
+      EQ: 0.93867,
+      deltaMaxDeg: 64.824
+    };
+
+    // =========================================================================
+    // CONTENIDO PEDAGÓGICO DE LOS 5 PASOS
+    // =========================================================================
+    const STEPS_DATA = {
+      1: {
+        color: 'blue',
+        shortName: 'Modo Motor y Blondel (d-q)',
+        addedBanner: '<strong>Paso 1:</strong> Solo se dibuja $\\vec{V}_t = 1.0$, el círculo punteado de radio $|I_a| = 0.9$ (porque aún no conocemos $\\phi$) y una guía tenue indicando que $\\delta$ está por determinar.',
+        theoryTitle: 'Identificación del Modo de Operación y Modelo de Blondel (Ejes d-q)',
+        theoryHtml: `
+          <p>El enunciado indica que la corriente de campo produce un <strong>voltaje de circuito abierto de $1\\text{ pu}$</strong>; como en circuito abierto $I_a = 0$, la tensión interna queda fijada en $E_f = 1.0\\text{ pu}$.</p>
+          <p>Al sincronizarse a una red infinita ($V_t = 1.0\\text{ pu}$) y <strong>tomar de la red una corriente de $0.9\\text{ pu}$</strong>, la máquina absorbe energía eléctrica desde la red y opera como <strong>MOTOR SINCRÓNICO</strong> ($\\vec{V}_t$ adelanta a $\\vec{E}_f$ en un ángulo de carga $\\delta > 0$).</p>
+          <p><strong>¿Por qué NO podemos empezar con el artificio clásico $\\vec{E}_Q = \\vec{V}_t - jX_q\\vec{I}_a$?</strong> Porque conocemos la magnitud $|I_a| = 0.9\\text{ pu}$, pero <strong>desconocemos el ángulo $\\phi$</strong> del factor de potencia. Sin $\\phi$ no podemos construir el fasor $\\vec{I}_a$.</p>
+          <p><strong>Estrategia:</strong> Usamos las <strong>ecuaciones inversas de Blondel</strong> en el marco de ejes del rotor ($+q$ alineado con $\\vec{E}_f$ y $+d$ adelantado $90^\\circ$ respecto a $+q$), expresando $I_q(\\delta)$ e $I_d(\\delta)$ directamente en función de $\\delta$. Nota que si $\\delta = 0^\\circ$ (sin carga tras sincronizar), como $E_f = V_t = 1\\text{ pu}$, resulta $I_q = 0$ e $I_d = 0 \\implies I_a = 0$; por lo tanto debe existir $\\delta > 0$.</p>
+        `,
+        formulasHtml: `
+          $$\\vec{V}_t = \\vec{E}_f + jX_q\\vec{I}_q + jX_d\\vec{I}_d \\quad (R_a = 0)$$
+          $$V_q = V_t\\cos\\delta, \\qquad V_d = V_t\\sin\\delta$$
+          $$I_q(\\delta) = \\frac{V_t\\sin\\delta}{X_q} = \\frac{\\sin\\delta}{0.6}, \\qquad I_d(\\delta) = \\frac{E_f - V_t\\cos\\delta}{X_d} = 1 - \\cos\\delta$$
+        `,
+        inputs: [
+          { label: 'Voltaje de excitación Ef (en p.u.)', placeholder: 'Ej: 1.0', ans: 1.0, tol: 0.01 },
+          { label: 'Corriente Ia (en p.u.) si δ = 0° justo al sincronizar sin carga', placeholder: 'Ej: 0', ans: 0, tol: 0.01 }
+        ],
+        hint: 'En circuito abierto $I_a = 0$, luego $E_f = V_{\\text{ca}} = 1.0\\text{ pu}$. Si $\\delta = 0^\\circ$, evalúa $I_q(0^\\circ) = \\sin(0^\\circ)/0.6$ e $I_d(0^\\circ) = 1 - \\cos(0^\\circ)$.',
+        derivationHtml: `
+          <p><strong>1. Tensión de excitación:</strong> En circuito abierto $I_a = 0 \\implies E_f = 1.0\\text{ pu}$.</p>
+          <p><strong>2. Condición sin carga ($\\delta = 0^\\circ$):</strong></p>
+          $$I_q(0^\\circ) = \\frac{\\sin 0^\\circ}{0.6} = 0, \\qquad I_d(0^\\circ) = 1 - \\cos 0^\\circ = 0 \\implies I_a = \\sqrt{0^2 + 0^2} = 0\\text{ pu}$$
+          <p>Para absorber $I_a = 0.9\\text{ pu}$ de la red, el rotor debe atrasarse un ángulo $\\delta > 0$ respecto a $\\vec{V}_t$.</p>
+        `
+      },
+      2: {
+        color: 'orange',
+        shortName: 'Cuadrática en cos(δ) y δ',
+        addedBanner: '<strong>Agregado en Paso 2:</strong> Ejes $+q$ y $+d$ en su posición exacta ($\\delta = 32.15^\\circ$), fasor $\\vec{E}_f = 1.0$, arco $\\delta$ y proyecciones $V_q = 0.847$, $V_d = 0.532$ (destacando $E_f - V_q = 0.153$).',
+        theoryTitle: 'Ecuación Cuadrática en cos(δ) y Cálculo del Ángulo de Carga δ',
+        theoryHtml: `
+          <p>Como los ejes $d$ y $q$ son <strong>perpendiculares (ortogonales a $90^\\circ$)</strong>, el teorema de Pitágoras relaciona sus componentes de corriente con la magnitud conocida de la corriente de armadura: $I_a^2 = I_q^2 + I_d^2$.</p>
+          <p>Al sustituir $\\sin^2\\delta = 1 - \\cos^2\\delta$, toda la ecuación queda en términos de una única incógnita $c = \\cos\\delta$, generando una ecuación cuadrática. De las dos raíces matemáticas, descartamos la que viola $|\\cos\\delta| \\le 1$ para obtener la única solución física.</p>
+        `,
+        formulasHtml: `
+          $$I_a^2 = I_d^2 + I_q^2 \\implies (1 - \\cos\\delta)^2 + \\frac{1 - \\cos^2\\delta}{0.36} = 0.9^2 = 0.81$$
+          $$0.36(1 - 2\\cos\\delta + \\cos^2\\delta) + (1 - \\cos^2\\delta) = 0.2916$$
+          $$0.64\\cos^2\\delta + 0.72\\cos\\delta - 1.0684 = 0 \\iff 16\\cos^2\\delta + 18\\cos\\delta - 26.71 = 0$$
+          $$\\cos\\delta = \\frac{-18 \\pm \\sqrt{18^2 - 4(16)(-26.71)}}{32} = \\frac{-18 \\pm 45.0937}{32}$$
+        `,
+        inputs: [
+          { label: 'Valor de cos(δ)', placeholder: 'Ej: 0.8467', ans: 0.8467, tol: 0.008 },
+          { label: 'Ángulo de carga |δ| (en grados)', placeholder: 'Ej: 32.15', ans: 32.15, tol: 0.35, acceptAbs: true }
+        ],
+        hint: 'Toma la raíz positiva $c_1 = (-18 + 45.0937)/32 = 0.8467$ (la otra da $-1.9717$, imposible para un coseno) y calcula $\\delta = \\arccos(0.8467)$.',
+        derivationHtml: `
+          <p><strong>1. Raíces de la cuadrática $16c^2 + 18c - 26.71 = 0$:</strong></p>
+          $$c_1 = \\frac{-18 + 45.0937}{32} = 0.8467 \\text{ (válida)}, \\qquad c_2 = \\frac{-18 - 45.0937}{32} = -1.9717 \\text{ (descartada: } |c_2|>1\\text{)}$$
+          <p><strong>2. Ángulo de carga $\\delta$:</strong></p>
+          $$\\delta = \\arccos(0.84668) = 32.15^\\circ$$
+          <p>En modo motor, $\\vec{E}_f$ atrasa a $\\vec{V}_t$ en $32.15^\\circ$ (es decir, $\\vec{V}_t$ está en $+32.15^\\circ$ respecto al eje $+q$).</p>
+        `
+      },
+      3: {
+        color: 'emerald',
+        shortName: 'Corrientes Id, Iq y ángulo γ',
+        addedBanner: '<strong>Agregado en Paso 3:</strong> Corrientes $\\vec{I}_q = 0.887$ (sobre $+q$), $\\vec{I}_d = 0.153$ (sobre $+d$), corriente resultante $\\vec{I}_a = 0.900$ con líneas de proyección y ángulo interno $\\gamma = 9.81^\\circ$.',
+        theoryTitle: 'Corrientes de Eje Directo (Id), Cuadratura (Iq) y Ángulo Interno γ',
+        theoryHtml: `
+          <p>Con $\\delta = 32.15^\\circ$ quedan definidas las proyecciones del voltaje terminal sobre los ejes del rotor: $V_q = V_t\\cos(32.15^\\circ) = 0.8467\\text{ pu}$ y $V_d = V_t\\sin(32.15^\\circ) = 0.5321\\text{ pu}$.</p>
+          <p>Al ser $E_f = 1.0\\text{ pu} > V_q = 0.8467\\text{ pu}$, la componente $I_d = (E_f - V_q)/X_d$ resulta <strong>POSITIVA ($+0.1533\\text{ pu}$)</strong> en dirección del eje $+d$ ($90^\\circ$ adelante del eje $+q$). Esto significa que $I_d$ ejerce una leve reacción de armadura <em>desmagnetizante</em> en el eje polar, exactamente como en la diapositiva 35 de los apuntes del Prof. Tapia.</p>
+          <p>El ángulo interno $\\gamma$ entre el eje $+q$ ($\\vec{E}_f$) y el fasor corriente $\\vec{I}_a$ se obtiene por trigonometría directa: $\\tan\\gamma = I_d / I_q$.</p>
+        `,
+        formulasHtml: `
+          $$I_q = \\frac{V_t\\sin(32.15^\\circ)}{X_q} = \\frac{0.5321}{0.6} = 0.8868\\text{ pu}$$
+          $$I_d = \\frac{E_f - V_t\\cos(32.15^\\circ)}{X_d} = \\frac{1.0 - 0.8467}{1.0} = 0.1533\\text{ pu}$$
+          $$\\gamma = \\arctan\\!\\left(\\frac{I_d}{I_q}\\right) = \\arctan\\!\\left(\\frac{0.1533}{0.8868}\\right) = 9.81^\\circ$$
+        `,
+        inputs: [
+          { label: 'Corriente de eje de cuadratura Iq (p.u.)', placeholder: 'Ej: 0.8868', ans: 0.8868, tol: 0.01 },
+          { label: 'Corriente de eje directo Id (p.u.)', placeholder: 'Ej: 0.1533', ans: 0.1533, tol: 0.008 },
+          { label: 'Ángulo interno γ entre Ia y el eje +q (grados)', placeholder: 'Ej: 9.81', ans: 9.81, tol: 0.35 }
+        ],
+        hint: 'Usa $\\sin(32.15^\\circ)=0.5321$ y $\\cos(32.15^\\circ)=0.8467$. Verifica que $\\sqrt{I_q^2 + I_d^2} = 0.9000\\text{ pu}$.',
+        derivationHtml: `
+          <p><strong>1. Corrientes $I_q$ e $I_d$:</strong></p>
+          $$I_q = \\frac{0.5321}{0.6} = 0.8868\\text{ pu}, \\qquad I_d = \\frac{1.0 - 0.8467}{1.0} = 0.1533\\text{ pu}$$
+          <p><strong>2. Verificación pitagórica:</strong> $\\sqrt{0.8868^2 + 0.1533^2} = \\sqrt{0.7865 + 0.0235} = 0.9000\\text{ pu}$.</p>
+          <p><strong>3. Ángulo interno $\\gamma$:</strong> $\\gamma = \\arctan(0.1533 / 0.8868) = 9.81^\\circ$ (adelantando al eje $+q$).</p>
+        `
+      },
+      4: {
+        color: 'purple',
+        shortName: 'Ángulo φ, fp y Carácter',
+        addedBanner: '<strong>Agregado en Paso 4:</strong> Cuña sombreada del ángulo $\\phi = \\delta - \\gamma = 22.34^\\circ$ entre $\\vec{V}_t$ e $\\vec{I}_a$, evidenciando visualmente que $\\vec{I}_a$ <strong>ATRASA</strong> a $\\vec{V}_t$ ($fp = 0.925$ Inductivo).',
+        theoryTitle: 'Cálculo del Ángulo φ, Factor de Potencia (fp) y su Carácter',
+        theoryHtml: `
+          <p><strong>¡Cuidado con la trampa conceptual más frecuente!</strong> Como $I_d > 0$ ($\\vec{I}_a$ está por delante del eje $+q$ en $\\gamma = +9.81^\\circ$), muchos estudiantes asumen erróneamente que el factor de potencia es capacitivo.</p>
+          <p>El carácter del factor de potencia <strong>SIEMPRE se mide respecto al voltaje terminal $\\vec{V}_t$</strong>, NO respecto a $\\vec{E}_f$:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Desde el eje $+q$, el voltaje $\\vec{V}_t$ está adelantado en $+\\delta = +32.15^\\circ$.</li>
+            <li>La corriente $\\vec{I}_a$ solo está adelantada en $+\\gamma = +9.81^\\circ$.</li>
+            <li>Como $\\gamma < \\delta$, el fasor $\\vec{I}_a$ queda <strong>ATRASADO</strong> respecto a $\\vec{V}_t$ en $\\phi = \\delta - \\gamma = 22.34^\\circ$.</li>
+          </ul>
+          <p>Con $\\vec{V}_t = 1\\angle 0^\\circ$ como referencia, $\\vec{I}_a = 0.9\\angle -22.34^\\circ\\text{ pu}$. Una corriente atrasada en un motor implica que absorbe potencia reactiva inductiva: carácter <strong>INDUCTIVO (en atraso)</strong>.</p>
+        `,
+        formulasHtml: `
+          $$\\phi = \\delta - \\gamma = 32.15^\\circ - 9.81^\\circ = 22.34^\\circ$$
+          $$\\vec{I}_a = 0.9\\angle -22.34^\\circ\\text{ pu} \\quad (\\text{con }\\vec{V}_t = 1.0\\angle 0^\\circ)$$
+          $$\\text{fp} = \\cos(\\phi) = \\cos(22.34^\\circ) = 0.925 \\quad (\\text{Inductivo / en atraso})$$
+        `,
+        inputs: [
+          { label: 'Ángulo de desfase φ entre Vt e Ia (grados)', placeholder: 'Ej: 22.34', ans: 22.34, tol: 0.35, acceptAbs: true },
+          { label: 'Factor de potencia fp = cos(φ)', placeholder: 'Ej: 0.925', ans: 0.925, tol: 0.008 }
+        ],
+        hasCharacterSelector: true,
+        correctChar: 'ind',
+        hint: 'Resta $\\phi = \\delta - \\gamma = 32.15^\\circ - 9.81^\\circ = 22.34^\\circ$ y calcula $\\cos(22.34^\\circ)$. Como $\\vec{I}_a$ atrasa a $\\vec{V}_t$, es inductivo.',
+        derivationHtml: `
+          <p><strong>1. Ángulo de desfase $\\phi$:</strong> $\\phi = 32.15^\\circ - 9.81^\\circ = 22.34^\\circ$ (en atraso respecto a $\\vec{V}_t$).</p>
+          <p><strong>2. Factor de potencia:</strong> $\\text{fp} = \\cos(22.34^\\circ) = 0.925$.</p>
+          <p><strong>3. Carácter:</strong> <strong>Inductivo (en atraso)</strong>, ya que la corriente $\\vec{I}_a$ atrasa al voltaje terminal $\\vec{V}_t$.</p>
+        `
+      },
+      5: {
+        color: 'rose',
+        shortName: 'Verificación P, Q y EQ',
+        addedBanner: '<strong>Agregado en Paso 5:</strong> Cierre del polígono de Blondel con $+jX_q\\vec{I}_q = 0.532$ (hacia $+d$) y $+jX_d\\vec{I}_d = 0.153$ (hacia $-q$) cerrando exactamente en $\\vec{V}_t$, más la marca de comprobación $E_Q = 0.939$.',
+        theoryTitle: 'Verificación Física por Potencias (P, Q) y Comprobación con EQ',
+        theoryHtml: `
+          <p>Para validar al 100% nuestro resultado en una prueba, verificamos mediante el <strong>método de potencias</strong>:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Calculamos $P = P_{\\text{exc}} + P_{\\text{rel}}$ y comprobamos que $P / (V_t I_a) = 0.925$.</li>
+            <li>Calculamos la potencia reactiva $Q_{\\text{abs}}$ absorbida por el motor: al resultar <strong>$Q_{\\text{abs}} = +0.3421\\text{ pu} > 0$</strong>, se confirma de forma irrefutable el carácter <strong>INDUCTIVO</strong>.</li>
+            <li><strong>Intuición física:</strong> ¿Por qué con $E_f = V_t = 1\\text{ pu}$ el motor SIEMPRE es inductivo bajo carga? Porque los campos magnéticos internos demandan $I_q^2 X_q + I_d^2 X_d = 0.4954\\text{ pu}$ de reactivos, mientras que la excitación solo aporta $E_f I_d = 0.1533\\text{ pu}$; la red debe suministrar los $+0.3421\\text{ pu}$ restantes.</li>
+            <li>Además, el artificio $E_Q = E_f - (X_d - X_q)I_d = 0.9387\\text{ pu}$ cae exactamente sobre el eje $+q$.</li>
+          </ul>
+        `,
+        formulasHtml: `
+          $$P = \\underbrace{\\frac{V_t E_f}{X_d}\\sin\\delta}_{0.5321\\text{ pu}} + \\underbrace{\\frac{V_t^2(X_d - X_q)}{2X_d X_q}\\sin(2\\delta)}_{0.3003\\text{ pu}} = 0.8325\\text{ pu}$$
+          $$Q_{\\text{abs}} = V_d I_q - V_q I_d = \\frac{V_t^2\\sin^2\\delta}{X_q} + \\frac{V_t^2\\cos^2\\delta}{X_d} - \\frac{V_t E_f\\cos\\delta}{X_d} = +0.3421\\text{ pu} > 0$$
+          $$\\text{fp} = \\frac{P}{V_t I_a} = \\frac{0.8325}{1.0 \\times 0.9} = 0.925\\text{ (i)}, \\qquad E_Q = E_f - (X_d - X_q)I_d = 0.9387\\text{ pu}$$
+        `,
+        inputs: [
+          { label: 'Potencia activa P tomada de la red (p.u.)', placeholder: 'Ej: 0.8325', ans: 0.8325, tol: 0.01 },
+          { label: 'Potencia reactiva Q absorbida (p.u.)', placeholder: 'Ej: 0.3421', ans: 0.3421, tol: 0.01 },
+          { label: 'Voltaje ficticio EQ de comprobación (p.u.)', placeholder: 'Ej: 0.9387', ans: 0.9387, tol: 0.01 }
+        ],
+        hint: 'Suma $P = 0.5321 + 0.3003 = 0.8325\\text{ pu}$, calcula $Q = V_d I_q - V_q I_d = (0.5321)(0.8868) - (0.8467)(0.1533)$ y $E_Q = 1.0 - (1.0 - 0.6)(0.1533)$.',
+        derivationHtml: `
+          <p><strong>1. Potencia activa:</strong> $P = 0.5321 + 0.3003 = 0.8325\\text{ pu} \\implies \\text{fp} = 0.8325 / 0.9 = 0.925$.</p>
+          <p><strong>2. Potencia reactiva absorbida:</strong></p>
+          $$Q_{\\text{abs}} = (0.5321)(0.8868) - (0.8467)(0.1533) = 0.4719 - 0.1298 = +0.3421\\text{ pu} > 0 \\text{ (Inductivo)}$$
+          <p><strong>3. Voltaje ficticio $E_Q$:</strong> $E_Q = 1.0 - (0.4)(0.1533) = 0.9387\\text{ pu}$ sobre el eje $+q$.</p>
+        `
+      }
+    };
+
+    const STEP_THEMES = {
+      blue: {
+        btnActive: 'text-left p-3 rounded-xl border-2 border-blue-600 bg-blue-50/90 shadow-sm transition-smooth flex flex-col justify-between',
+        btnInactive: 'text-left p-3 rounded-xl border-2 border-slate-200 hover:border-blue-400 bg-white transition-smooth flex flex-col justify-between',
+        badge: 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800',
+        theoryCard: 'bg-white rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-blue-600 p-5 space-y-3',
+        theoryIcon: 'w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-extrabold text-sm',
+        theoryKicker: 'text-[11px] font-extrabold uppercase tracking-wider text-blue-700',
+        formulaCard: 'rounded-2xl shadow-sm border-2 border-blue-200 bg-blue-50/50 p-5 space-y-3',
+        formulaLabel: 'text-xs font-extrabold uppercase tracking-wider text-blue-800',
+        formulaTag: 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white border border-blue-200 text-blue-800',
+        iconChar: '⚡'
+      },
+      orange: {
+        btnActive: 'text-left p-3 rounded-xl border-2 border-orange-500 bg-orange-50/90 shadow-sm transition-smooth flex flex-col justify-between',
+        btnInactive: 'text-left p-3 rounded-xl border-2 border-slate-200 hover:border-orange-400 bg-white transition-smooth flex flex-col justify-between',
+        badge: 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-orange-100 text-orange-800',
+        theoryCard: 'bg-white rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-orange-500 p-5 space-y-3',
+        theoryIcon: 'w-8 h-8 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center font-extrabold text-sm',
+        theoryKicker: 'text-[11px] font-extrabold uppercase tracking-wider text-orange-700',
+        formulaCard: 'rounded-2xl shadow-sm border-2 border-orange-200 bg-orange-50/50 p-5 space-y-3',
+        formulaLabel: 'text-xs font-extrabold uppercase tracking-wider text-orange-800',
+        formulaTag: 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white border border-orange-200 text-orange-800',
+        iconChar: '📐'
+      },
+      emerald: {
+        btnActive: 'text-left p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50/90 shadow-sm transition-smooth flex flex-col justify-between',
+        btnInactive: 'text-left p-3 rounded-xl border-2 border-slate-200 hover:border-emerald-400 bg-white transition-smooth flex flex-col justify-between',
+        badge: 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800',
+        theoryCard: 'bg-white rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-emerald-600 p-5 space-y-3',
+        theoryIcon: 'w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-sm',
+        theoryKicker: 'text-[11px] font-extrabold uppercase tracking-wider text-emerald-700',
+        formulaCard: 'rounded-2xl shadow-sm border-2 border-emerald-200 bg-emerald-50/50 p-5 space-y-3',
+        formulaLabel: 'text-xs font-extrabold uppercase tracking-wider text-emerald-800',
+        formulaTag: 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white border border-emerald-200 text-emerald-800',
+        iconChar: '🧲'
+      },
+      purple: {
+        btnActive: 'text-left p-3 rounded-xl border-2 border-purple-600 bg-purple-50/90 shadow-sm transition-smooth flex flex-col justify-between',
+        btnInactive: 'text-left p-3 rounded-xl border-2 border-slate-200 hover:border-purple-400 bg-white transition-smooth flex flex-col justify-between',
+        badge: 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-800',
+        theoryCard: 'bg-white rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-purple-600 p-5 space-y-3',
+        theoryIcon: 'w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-extrabold text-sm',
+        theoryKicker: 'text-[11px] font-extrabold uppercase tracking-wider text-purple-700',
+        formulaCard: 'rounded-2xl shadow-sm border-2 border-purple-200 bg-purple-50/50 p-5 space-y-3',
+        formulaLabel: 'text-xs font-extrabold uppercase tracking-wider text-purple-800',
+        formulaTag: 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white border border-purple-200 text-purple-800',
+        iconChar: '🧭'
+      },
+      rose: {
+        btnActive: 'text-left p-3 rounded-xl border-2 border-rose-600 bg-rose-50/90 shadow-sm transition-smooth flex flex-col justify-between',
+        btnInactive: 'text-left p-3 rounded-xl border-2 border-slate-200 hover:border-rose-400 bg-white transition-smooth flex flex-col justify-between',
+        badge: 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800',
+        theoryCard: 'bg-white rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-rose-600 p-5 space-y-3',
+        theoryIcon: 'w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-extrabold text-sm',
+        theoryKicker: 'text-[11px] font-extrabold uppercase tracking-wider text-rose-700',
+        formulaCard: 'rounded-2xl shadow-sm border-2 border-rose-200 bg-rose-50/50 p-5 space-y-3',
+        formulaLabel: 'text-xs font-extrabold uppercase tracking-wider text-rose-800',
+        formulaTag: 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white border border-rose-200 text-rose-800',
+        iconChar: '✅'
+      }
+    };
+
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    const appState = {
+      currentStep: 1,
+      phasorLayer: 'all',        // 'all' | 'voltages' | 'currents'
+      phasorRef: 'q',            // 'q' (Apuntes Prof. Tapia) | 'vt' (Vt horizontal)
+      highlighted: null,
+      rotorRunning: true,
+      rotorAngleDeg: 0,
+      expDelta: 32.15,
+      expEf: 1.00,
+      triMode: 'machine',        // 'machine' | 'direct'
+      triShowRef: true,
+      triLockS: false,
+      triTarget: { P: EX.P, Q: EX.Qabs, S: EX.Ia, Pexc: EX.Pexc, Prel: EX.Prel },
+      triCurrent: { P: EX.P, Q: EX.Qabs, S: EX.Ia, Pexc: EX.Pexc, Prel: EX.Prel },
+      selectedChar: null,        // 'ind' | 'uni' | 'cap'
+      verified: { 1: false, 2: false, 3: false, 4: false, 5: false },
+      savedInputs: { 1: [], 2: [], 3: [], 4: [], 5: [] }
+    };
+
+    // =========================================================================
+    // UTILIDADES: KATEX, PARSER, NAVEGACIÓN Y AUTOEVALUACIÓN
+    // =========================================================================
+    function renderMathInTarget(target) {
+      if (window.renderMathInElement && target) {
+        renderMathInElement(target, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function parseMathInput(raw) {
+      if (!raw || typeof raw !== 'string') return NaN;
+      const cleaned = raw.trim().replace(/,/g, '.').replace(/[°º%\s]/g, '').replace(/p\.?u\.?$/i, '');
+      if (/^[+-]?\d+(\.\d+)?\/[+-]?\d+(\.\d+)?$/.test(cleaned)) {
+        const [n, d] = cleaned.split('/').map(parseFloat);
+        return d === 0 ? NaN : n / d;
+      }
+      if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(cleaned)) {
+        return parseFloat(cleaned);
+      }
+      return NaN;
+    }
+
+    function saveCurrentInputs() {
+      const count = STEPS_DATA[appState.currentStep].inputs.length;
+      const vals = [];
+      for (let i = 0; i < count; i++) {
+        const el = document.getElementById(`quiz-input-${i}`);
+        vals.push(el ? el.value : '');
+      }
+      appState.savedInputs[appState.currentStep] = vals;
+    }
+
+    function updateProgressUI() {
+      const done = Object.values(appState.verified).filter(Boolean).length;
+      document.getElementById('progress-text').textContent = `${done} / 5 pasos verificados`;
+      document.getElementById('progress-bar').style.width = `${(done / 5) * 100}%`;
+    }
+
+    function selectStep(step) {
+      saveCurrentInputs();
+      appState.currentStep = Math.max(1, Math.min(5, step));
+      appState.highlighted = null;
+      updateUI();
+    }
+
+    function changeStep(delta) {
+      selectStep(appState.currentStep + delta);
+    }
+
+    function selectCharacterChoice(choice) {
+      appState.selectedChar = choice;
+      const styles = {
+        ind: 'px-3 py-2.5 rounded-xl border-2 border-amber-500 bg-amber-50 text-xs font-extrabold text-amber-900 shadow-sm transition',
+        uni: 'px-3 py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-xs font-extrabold text-emerald-900 shadow-sm transition',
+        cap: 'px-3 py-2.5 rounded-xl border-2 border-cyan-500 bg-cyan-50 text-xs font-extrabold text-cyan-900 shadow-sm transition',
+        off: 'px-3 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:border-slate-300 text-xs font-bold text-slate-700 transition'
+      };
+      ['ind', 'uni', 'cap'].forEach(k => {
+        const btn = document.getElementById(`char-btn-${k}`);
+        if (btn) btn.className = (k === choice) ? styles[k] : styles.off;
+      });
+    }
+
+    function toggleHint() {
+      const box = document.getElementById('quiz-hint');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) renderMathInTarget(box);
+    }
+
+    function verifyCurrentStep() {
+      saveCurrentInputs();
+      const s = appState.currentStep;
+      const data = STEPS_DATA[s];
+      const feedback = document.getElementById('quiz-feedback');
+      feedback.className = 'p-3.5 rounded-xl text-xs font-semibold leading-relaxed border';
+
+      let allValid = true;
+      const results = data.inputs.map((def, idx) => {
+        const v = parseMathInput(document.getElementById(`quiz-input-${idx}`).value);
+        if (isNaN(v)) {
+          allValid = false;
+          return false;
+        }
+        return def.acceptAbs
+          ? Math.abs(Math.abs(v) - Math.abs(def.ans)) <= def.tol
+          : Math.abs(v - def.ans) <= def.tol;
+      });
+
+      if (!allValid) {
+        feedback.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+        feedback.innerHTML = 'Completa todas las cajas numéricas con valores válidos antes de verificar.';
+        return;
+      }
+
+      if (data.hasCharacterSelector && !appState.selectedChar) {
+        feedback.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+        feedback.innerHTML = 'Selecciona también el carácter del factor de potencia (Inductivo, Unitario o Capacitivo).';
+        return;
+      }
+
+      const charOk = data.hasCharacterSelector ? (appState.selectedChar === data.correctChar) : true;
+      const allOk = results.every(Boolean) && charOk;
+      appState.verified[s] = allOk;
+
+      const statusBadge = document.getElementById('quiz-status-badge');
+      const stepCheck = document.getElementById(`step-check-${s}`);
+
+      if (allOk) {
+        feedback.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+        feedback.innerHTML = `¡Excelente! Paso ${s} verificado correctamente. Puedes avanzar al siguiente paso para revelar los nuevos fasores.`;
+        statusBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 shrink-0';
+        statusBadge.textContent = '✓ Verificado';
+        stepCheck.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        stepCheck.textContent = '✓ Listo';
+      } else {
+        feedback.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+        const parts = results.map((ok, i) => `Campo ${i + 1}: ${ok ? '✓' : '✕'}`);
+        if (data.hasCharacterSelector) parts.push(`Carácter: ${charOk ? '✓' : '✕'}`);
+        feedback.innerHTML = `Revisa tus respuestas (${parts.join(' · ')}). Usa el botón <strong>Pista</strong> si necesitas ayuda.`;
+        statusBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 shrink-0';
+        statusBadge.textContent = '✕ Revisar';
+        stepCheck.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
+        stepCheck.textContent = 'Revisar';
+      }
+
+      updateProgressUI();
+      renderMathInTarget(feedback);
+    }
+
+    function resetAllQuiz() {
+      for (let s = 1; s <= 5; s++) {
+        appState.verified[s] = false;
+        appState.savedInputs[s] = [];
+      }
+      appState.selectedChar = null;
+      document.getElementById('quiz-hint').classList.add('hidden');
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      updateUI();
+    }
+
+    function updateUI() {
+      const s = appState.currentStep;
+      const data = STEPS_DATA[s];
+      const theme = STEP_THEMES[data.color];
+
+      // Botones de los 5 pasos
+      for (let i = 1; i <= 5; i++) {
+        const th = STEP_THEMES[STEPS_DATA[i].color];
+        document.getElementById(`step-btn-${i}`).className = (i === s) ? th.btnActive : th.btnInactive;
+        const chk = document.getElementById(`step-check-${i}`);
+        if (appState.verified[i]) {
+          chk.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          chk.textContent = '✓ Listo';
+        } else {
+          chk.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200/80 text-slate-600';
+          chk.textContent = 'Pendiente';
+        }
+      }
+
+      const activeBadge = document.getElementById('badge-active-step');
+      activeBadge.className = theme.badge;
+      activeBadge.textContent = `Paso ${s} activo · ${data.shortName}`;
+
+      // 1. Teoría
+      document.getElementById('theory-card').className = theme.theoryCard;
+      const tIcon = document.getElementById('theory-icon');
+      tIcon.className = theme.theoryIcon;
+      tIcon.textContent = theme.iconChar;
+      document.getElementById('theory-kicker').className = theme.theoryKicker;
+      document.getElementById('theory-title').textContent = data.theoryTitle;
+      document.getElementById('theory-body').innerHTML = data.theoryHtml;
+
+      // 2. Fórmulas
+      document.getElementById('formula-card').className = theme.formulaCard;
+      document.getElementById('formula-label').className = theme.formulaLabel;
+      const stageTag = document.getElementById('formula-stage-tag');
+      stageTag.className = theme.formulaTag;
+      stageTag.textContent = `Paso ${s} de 5`;
+      document.getElementById('formula-body').innerHTML = data.formulasHtml;
+
+      // 3. Autoevaluación
+      document.getElementById('quiz-title').textContent = `Verifica tus resultados — Paso ${s}`;
+      const grid = document.getElementById('quiz-inputs-grid');
+      grid.className = (data.inputs.length === 3)
+        ? 'grid grid-cols-1 sm:grid-cols-3 gap-3'
+        : 'grid grid-cols-1 sm:grid-cols-2 gap-3.5';
+
+      grid.innerHTML = data.inputs.map((inp, idx) => {
+        const saved = (appState.savedInputs[s] && appState.savedInputs[s][idx]) ? appState.savedInputs[s][idx] : '';
+        return `
+          <div>
+            <label for="quiz-input-${idx}" class="block text-xs font-bold text-slate-700 mb-1.5">${inp.label}</label>
+            <input id="quiz-input-${idx}" type="text" autocomplete="off" value="${saved}" placeholder="${inp.placeholder}"
+              onkeydown="if(event.key==='Enter') verifyCurrentStep()"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono-code focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white transition" />
+          </div>
+        `;
+      }).join('');
+
+      const charWrap = document.getElementById('quiz-character-wrapper');
+      if (data.hasCharacterSelector) {
+        charWrap.classList.remove('hidden');
+        selectCharacterChoice(appState.selectedChar);
+      } else {
+        charWrap.classList.add('hidden');
+      }
+
+      const hintBox = document.getElementById('quiz-hint');
+      hintBox.innerHTML = `<strong>Pista:</strong> ${data.hint}`;
+      hintBox.classList.add('hidden');
+
+      const feedback = document.getElementById('quiz-feedback');
+      const statusBadge = document.getElementById('quiz-status-badge');
+      if (appState.verified[s]) {
+        statusBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 shrink-0';
+        statusBadge.textContent = '✓ Verificado';
+        feedback.className = 'p-3.5 rounded-xl text-xs font-semibold leading-relaxed border bg-emerald-50 border-emerald-200 text-emerald-900';
+        feedback.innerHTML = `Paso ${s} verificado correctamente.`;
+      } else {
+        statusBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 shrink-0';
+        statusBadge.textContent = 'Pendiente';
+        feedback.classList.add('hidden');
+      }
+
+      // 4. Acordeón
+      document.getElementById('derivation-details').open = false;
+      document.getElementById('derivation-summary-text').textContent = `Ver desarrollo completo paso a paso — Paso ${s}`;
+      document.getElementById('derivation-body').innerHTML = data.derivationHtml;
+
+      // Navegación
+      document.getElementById('btn-prev-step').disabled = (s === 1);
+      document.getElementById('btn-next-step').disabled = (s === 5);
+
+      // Etiquetas del Diagrama Fasorial
+      document.getElementById('phasor-step-label').textContent = `Paso ${s} de 5`;
+      document.getElementById('modal-phasor-title').textContent = `Diagrama Fasorial Progresivo — Paso ${s} de 5`;
+      document.getElementById('phasor-added-banner').innerHTML = data.addedBanner;
+
+      updateProgressUI();
+      renderPhasorSVG();
+      renderMathInTarget(document.body);
+    }
+
+    // =========================================================================
+    // MÓDULO 2: DIAGRAMA FASORIAL ESTRICTAMENTE PROGRESIVO (CERO SOLAPAMIENTOS)
+    // =========================================================================
+    function setPhasorLayer(layer) {
+      appState.phasorLayer = layer;
+      ['all', 'voltages', 'currents'].forEach(l => {
+        const b = document.getElementById(`layer-${l}`);
+        const mb = document.getElementById(`m-layer-${l}`);
+        if (b) {
+          b.className = (l === layer)
+            ? 'px-2 py-1 rounded-lg text-[10.5px] font-bold bg-indigo-600 text-white transition'
+            : 'px-2 py-1 rounded-lg text-[10.5px] font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition';
+        }
+        if (mb) {
+          mb.className = (l === layer)
+            ? 'px-2.5 py-1 rounded text-xs font-bold bg-indigo-600 text-white'
+            : 'px-2.5 py-1 rounded text-xs font-bold text-slate-300 hover:text-white';
+        }
+      });
+      renderPhasorSVG();
+    }
+
+    function togglePhasorRef() {
+      appState.phasorRef = (appState.phasorRef === 'q') ? 'vt' : 'q';
+      const label = (appState.phasorRef === 'q') ? 'Ref: Eje q horizontal (Apuntes)' : 'Ref: Vt horizontal (0°)';
+      document.getElementById('btn-phasor-ref').textContent = label;
+      const mb = document.getElementById('m-btn-ref');
+      if (mb) mb.textContent = label;
+      renderPhasorSVG();
+    }
+
+    function replayPhasorAnimation() {
+      const mainSvg = document.getElementById('phasor-svg');
+      const modalSvg = document.getElementById('phasor-svg-modal');
+      if (mainSvg) mainSvg.innerHTML = '';
+      if (modalSvg) modalSvg.innerHTML = '';
+      requestAnimationFrame(() => renderPhasorSVG());
+    }
+
+    function openPhasorModal() {
+      const m = document.getElementById('phasor-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      renderPhasorSVG();
+    }
+
+    function closePhasorModal() {
+      const m = document.getElementById('phasor-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function highlightPhasor(key) {
+      appState.highlighted = key;
+      updatePhasorInfoBar();
+      renderPhasorSVG();
+    }
+
+    // Chips SOLO de fasores desbloqueados hasta el paso actual (sin spoilers)
+    function updatePhasorChips() {
+      const s = appState.currentStep;
+      const allChips = [
+        { key: 'vt', label: 'Vt', cls: 'border-slate-700 text-slate-800', minStep: 1 },
+        { key: 'ef', label: 'Ef', cls: 'border-emerald-700 text-emerald-800', minStep: 2 },
+        { key: 'proj', label: 'Vq & Vd', cls: 'border-orange-500 text-orange-700', minStep: 2 },
+        { key: 'iq', label: 'Iq', cls: 'border-emerald-600 text-emerald-700', minStep: 3 },
+        { key: 'id', label: 'Id', cls: 'border-rose-600 text-rose-700', minStep: 3 },
+        { key: 'ia', label: 'Ia', cls: 'border-blue-600 text-blue-700', minStep: 3 },
+        { key: 'phi', label: 'φ = 22.34°', cls: 'border-purple-600 text-purple-800', minStep: 4 },
+        { key: 'blondel', label: 'jXqIq & jXdId', cls: 'border-amber-600 text-amber-800', minStep: 5 },
+        { key: 'eq', label: 'EQ = 0.939', cls: 'border-orange-600 text-orange-800', minStep: 5 }
+      ];
+
+      document.getElementById('phasor-chips').innerHTML = allChips
+        .filter(c => s >= c.minStep)
+        .map(c => {
+          const active = appState.highlighted === c.key;
+          return `
+            <button
+              onmouseenter="highlightPhasor('${c.key}')"
+              onmouseleave="highlightPhasor(null)"
+              onclick="highlightPhasor(appState.highlighted === '${c.key}' ? null : '${c.key}')"
+              class="px-2 py-0.5 rounded-full text-[10.5px] font-mono-code font-bold border transition ${c.cls} ${active ? 'bg-slate-900 !text-white !border-slate-900 shadow-sm' : 'bg-white hover:bg-slate-100'}">
+              ${c.label}
+            </button>
+          `;
+        }).join('');
+    }
+
+    function updatePhasorInfoBar() {
+      const bar = document.getElementById('phasor-info-bar');
+      const info = {
+        vt: 'Vt = 1.000∠0° pu (o 1.000∠+32.15° en marco q): Tensión terminal de la red infinita.',
+        ef: 'Ef = 1.000∠-32.15° pu (sobre eje +q): Tensión interna de excitación fijada en circuito abierto.',
+        proj: 'Vq = Vt·cos(32.15°) = 0.847 pu y Vd = Vt·sin(32.15°) = 0.532 pu. Como Ef > Vq, sobra +0.153 pu.',
+        iq: 'Iq = 0.887 pu (sobre +q): Componente en fase con Ef, produce la potencia de excitación.',
+        id: 'Id = +0.153 pu (sobre +d): Levemente desmagnetizante en el eje polar (Ef > Vq).',
+        ia: 'Ia = 0.900∠-22.34° pu (γ = +9.81° sobre +q): Corriente total tomada de la red.',
+        phi: 'φ = δ − γ = 22.34°: Ia ATRASA a Vt → fp = cos(22.34°) = 0.925 de carácter INDUCTIVO.',
+        blondel: 'Cierre de Blondel: Ef + jXqIq (0.532 hacia +d) + jXdId (0.153 hacia −q) = Vt exactamente.',
+        eq: 'EQ = Ef − (Xd − Xq)Id = 0.939 pu sobre +q: Comprobación del artificio de Blondel.'
+      };
+      bar.textContent = appState.highlighted
+        ? info[appState.highlighted]
+        : 'Pasa el cursor o haz clic en un chip para resaltar ese fasor y ver su significado físico.';
+    }
+
+    function drawPillBadge(x, y, text, color, anchorPt = null) {
+      const w = Math.max(46, text.length * 6.35 + 14);
+      const h = 21;
+      let leader = '';
+      if (anchorPt) {
+        leader = `
+          <line x1="${x}" y1="${y}" x2="${anchorPt.x}" y2="${anchorPt.y}" stroke="${color}" stroke-width="1.15" stroke-dasharray="2.5 2.5" opacity="0.78" />
+          <circle cx="${anchorPt.x}" cy="${anchorPt.y}" r="2.6" fill="${color}" />
+        `;
+      }
+      return `
+        ${leader}
+        <g>
+          <rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="6" fill="#ffffff" fill-opacity="0.96" stroke="${color}" stroke-width="1.35" />
+          <text x="${x}" y="${y + 3.8}" text-anchor="middle" font-size="10.6" font-weight="800" font-family="JetBrains Mono, monospace" fill="${color}">${text}</text>
+        </g>
+      `;
+    }
+
+    function renderPhasorSVG() {
+      updatePhasorChips();
+      updatePhasorInfoBar();
+
+      const s = appState.currentStep;
+      const layer = appState.phasorLayer;
+      const ref = appState.phasorRef;
+      const hl = appState.highlighted;
+
+      const showV = (layer === 'all' || layer === 'voltages');
+      const showI = (layer === 'all' || layer === 'currents');
+      const op = (key) => (!hl || hl === key) ? 1.0 : 0.16;
+
+      // Escalas independientes V != I para cero solapamientos
+      const vScale = 340;
+      const iScale = 205;
+
+      // Ángulos en marco +q horizontal (ref === 'q') vs Vt horizontal (ref === 'vt')
+      // En marco +q horizontal: +q = 0°, +d = +90°, Vt = +32.15°, Ef = 0°, Ia = +9.81°
+      // En marco Vt horizontal: Vt = 0°, +q = -32.15°, +d = +57.85°, Ef = -32.15°, Ia = -22.34°
+      const qAngle = (ref === 'q') ? 0 : -EX.deltaDeg;
+      const ox = (ref === 'q') ? 115 : 115;
+      const oy = (ref === 'q') ? 345 : 160;
+
+      const toXY = (mag, degRelQ, sc) => {
+        const rad = ((degRelQ + qAngle) * Math.PI) / 180;
+        return { x: ox + mag * sc * Math.cos(rad), y: oy - mag * sc * Math.sin(rad) };
+      };
+
+      const arcPath = (r, degStartRelQ, degEndRelQ) => {
+        const a1 = ((degStartRelQ + qAngle) * Math.PI) / 180;
+        const a2 = ((degEndRelQ + qAngle) * Math.PI) / 180;
+        const x1 = ox + r * Math.cos(a1), y1 = oy - r * Math.sin(a1);
+        const x2 = ox + r * Math.cos(a2), y2 = oy - r * Math.sin(a2);
+        const sweep = (degEndRelQ > degStartRelQ) ? 0 : 1;
+        return `M ${x1} ${y1} A ${r} ${r} 0 0 ${sweep} ${x2} ${y2}`;
+      };
+
+      const wedgePath = (r, degStartRelQ, degEndRelQ) => {
+        const a1 = ((degStartRelQ + qAngle) * Math.PI) / 180;
+        const a2 = ((degEndRelQ + qAngle) * Math.PI) / 180;
+        const x1 = ox + r * Math.cos(a1), y1 = oy - r * Math.sin(a1);
+        const x2 = ox + r * Math.cos(a2), y2 = oy - r * Math.sin(a2);
+        const sweep = (degEndRelQ > degStartRelQ) ? 0 : 1;
+        return `M ${ox} ${oy} L ${x1} ${y1} A ${r} ${r} 0 0 ${sweep} ${x2} ${y2} Z`;
+      };
+
+      // Puntos clave
+      const Vt = toXY(1.0, EX.deltaDeg, vScale);
+      const Ef = toXY(1.0, 0, vScale);
+      const VqPt = toXY(EX.Vq, 0, vScale);
+      const EQPt = toXY(EX.EQ, 0, vScale);
+      const IqPt = toXY(EX.Iq, 0, iScale);
+      const IdPt = toXY(EX.Id, 90, iScale);
+      const IaPt = toXY(EX.Ia, EX.gammaDeg, iScale);
+
+      // Punta intermedia del polígono de Blondel: Ef + jXq*Iq (sube en +d desde Ef)
+      const radD = ((90 + qAngle) * Math.PI) / 180;
+      const BlondelCorner = {
+        x: Ef.x + (EX.Xq * EX.Iq * vScale) * Math.cos(radD),
+        y: Ef.y - (EX.Xq * EX.Iq * vScale) * Math.sin(radD)
+      };
+
+      const qEnd = toXY(1.28, 0, vScale);
+      const dEnd = toXY(0.75, 90, vScale);
+
+      const c1 = (s === 1) ? 'phasor-new' : '';
+      const c2 = (s === 2) ? 'phasor-new' : '';
+      const c3 = (s === 3) ? 'phasor-new' : '';
+      const c4 = (s === 4) ? 'phasor-new' : '';
+      const c5 = (s === 5) ? 'phasor-new' : '';
+
+      let svg = `
+        <defs>
+          <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0f172a" />
+          </marker>
+          <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb" />
+          </marker>
+          <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#ea580c" />
+          </marker>
+          <marker id="arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669" />
+          </marker>
+          <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e11d48" />
+          </marker>
+          <pattern id="ph-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="0.8" />
+          </pattern>
+        </defs>
+        <rect width="680" height="460" fill="url(#ph-grid)" />
+      `;
+
+      // --- PASO 1: Vt + círculo punteado |Ia| = 0.9 + guía tenue de δ desconocido ---
+      if (s === 1) {
+        svg += `
+          <g class="${c1}">
+            ${showI ? `<circle cx="${ox}" cy="${oy}" r="${EX.Ia * iScale}" fill="rgba(37, 99, 235, 0.04)" stroke="#60a5fa" stroke-width="1.8" stroke-dasharray="6 5" class="animate-flow" />` : ''}
+            <line x1="${ox}" y1="${oy}" x2="${qEnd.x}" y2="${qEnd.y}" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4 4" />
+            ${drawPillBadge(ref === 'q' ? 430 : 410, ref === 'q' ? 372 : 340, 'Ejes q-d aún por determinar (δ = ?)', '#64748b')}
+            ${showI ? drawPillBadge(ref === 'q' ? 285 : 295, ref === 'q' ? 225 : 265, 'Lugar geométrico |Ia| = 0.9 (φ = ?)', '#2563eb') : ''}
+          </g>
+        `;
+      }
+
+      // --- PASO 4: Cuña sombreada del ángulo φ entre Vt e Ia ---
+      if (s >= 4 && showV && showI) {
+        svg += `
+          <g class="${c4}" opacity="${op('phi')}">
+            <path d="${wedgePath(165, EX.gammaDeg, EX.deltaDeg)}" fill="rgba(124, 58, 237, 0.16)" stroke="#7c3aed" stroke-width="1.8" />
+          </g>
+        `;
+      }
+
+      // --- PASO 2+: Ejes +q y +d, Ef, arco δ, proyecciones Vq y Vd ---
+      if (s >= 2) {
+        svg += `
+          <g class="${c2}" opacity="${hl ? 0.35 : 0.85}">
+            <line x1="${ox}" y1="${oy}" x2="${qEnd.x}" y2="${qEnd.y}" stroke="#10b981" stroke-width="1.5" stroke-dasharray="6 4" />
+            <line x1="${ox}" y1="${oy}" x2="${dEnd.x}" y2="${dEnd.y}" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="6 4" />
+          </g>
+        `;
+
+        if (showV) {
+          svg += `
+            <g class="${c2}">
+              <!-- Proyecciones Vq y Vd -->
+              <g opacity="${op('proj')}">
+                <line x1="${Vt.x}" y1="${Vt.y}" x2="${VqPt.x}" y2="${VqPt.y}" stroke="#f97316" stroke-width="1.7" stroke-dasharray="4 4" />
+                <line x1="${VqPt.x}" y1="${VqPt.y}" x2="${Ef.x}" y2="${Ef.y}" stroke="#e11d48" stroke-width="4" opacity="0.85" />
+              </g>
+              <!-- Arco δ -->
+              <path d="${arcPath(92, 0, EX.deltaDeg)}" fill="none" stroke="#ea580c" stroke-width="2" opacity="${op('ef')}" />
+              <!-- Fasor Ef -->
+              <g opacity="${op('ef')}">
+                <line x1="${ox}" y1="${oy}" x2="${Ef.x}" y2="${Ef.y}" stroke="#059669" stroke-width="3.4" marker-end="url(#arr-emerald)" />
+              </g>
+            </g>
+          `;
+        }
+      }
+
+      // --- PASO 1+: Fasor Vt (siempre visible en capa de voltajes) ---
+      if (showV) {
+        svg += `
+          <g opacity="${op('vt')}">
+            <line x1="${ox}" y1="${oy}" x2="${Vt.x}" y2="${Vt.y}" stroke="#0f172a" stroke-width="3.2" marker-end="url(#arr-slate)" />
+          </g>
+        `;
+      }
+
+      // --- PASO 3+: Corrientes Iq, Id, Ia y ángulo interno γ ---
+      if (s >= 3 && showI) {
+        svg += `
+          <g class="${c3}">
+            <line x1="${IaPt.x}" y1="${IaPt.y}" x2="${IqPt.x}" y2="${IqPt.y}" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3.5 3.5" opacity="0.8" />
+            <line x1="${IaPt.x}" y1="${IaPt.y}" x2="${IdPt.x}" y2="${IdPt.y}" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3.5 3.5" opacity="0.8" />
+            <path d="${arcPath(136, 0, EX.gammaDeg)}" fill="none" stroke="#2563eb" stroke-width="2" opacity="${op('ia')}" />
+            <g opacity="${op('iq')}"><line x1="${ox}" y1="${oy}" x2="${IqPt.x}" y2="${IqPt.y}" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-emerald)" /></g>
+            <g opacity="${op('id')}"><line x1="${ox}" y1="${oy}" x2="${IdPt.x}" y2="${IdPt.y}" stroke="#e11d48" stroke-width="2.6" marker-end="url(#arr-rose)" /></g>
+            <g opacity="${op('ia')}"><line x1="${ox}" y1="${oy}" x2="${IaPt.x}" y2="${IaPt.y}" stroke="#2563eb" stroke-width="2.9" marker-end="url(#arr-blue)" /></g>
+          </g>
+        `;
+      }
+
+      // --- PASO 5: Polígono de Blondel (jXqIq + jXdId) y marca EQ ---
+      if (s >= 5 && showV) {
+        svg += `
+          <g class="${c5}">
+            <g opacity="${op('blondel')}">
+              <line x1="${Ef.x}" y1="${Ef.y}" x2="${BlondelCorner.x}" y2="${BlondelCorner.y}" stroke="#ea580c" stroke-width="2.6" stroke-dasharray="6 4" class="animate-flow" marker-end="url(#arr-orange)" />
+              <line x1="${BlondelCorner.x}" y1="${BlondelCorner.y}" x2="${Vt.x}" y2="${Vt.y}" stroke="#e11d48" stroke-width="2.8" marker-end="url(#arr-rose)" />
+            </g>
+            <g opacity="${op('eq')}">
+              <circle cx="${EQPt.x}" cy="${EQPt.y}" r="4.5" fill="#ea580c" stroke="#ffffff" stroke-width="1.5" />
+            </g>
+          </g>
+        `;
+      }
+
+      // --- CÁPSULAS BLANCAS ("PILL BADGES") SIN COLISIONES ---
+      if (ref === 'q') {
+        // Marco: Eje q horizontal (Apuntes Prof. Tapia, diapo 35)
+        if (showV) {
+          svg += `<g opacity="${op('vt')}">${drawPillBadge(320, 126, 'Vt = 1.00∠+32.15°', '#0f172a', Vt)}</g>`;
+        }
+        if (s >= 2) {
+          svg += `<g class="${c2}">${drawPillBadge(585, 345, 'Eje +q', '#059669')}${drawPillBadge(115, 65, 'Eje +d', '#e11d48')}</g>`;
+          if (showV) {
+            svg += `<g class="${c2}" opacity="${op('ef')}">${drawPillBadge(505, 385, 'Ef = 1.00∠0°', '#059669', Ef)}</g>`;
+            svg += `<g class="${c2}" opacity="${op('ef')}">${drawPillBadge(228, 294, 'δ = 32.15°', '#ea580c')}</g>`;
+            const midVd = { x: (Vt.x + VqPt.x) / 2, y: (Vt.y + VqPt.y) / 2 };
+            svg += `<g class="${c2}" opacity="${op('proj')}">${drawPillBadge(362, 245, 'Vd = 0.532', '#ea580c', midVd)}</g>`;
+            svg += `<g class="${c2}" opacity="${op('proj')}">${drawPillBadge(395, 398, 'Vq = 0.847', '#ea580c', VqPt)}</g>`;
+          }
+        }
+        if (s >= 3 && showI) {
+          svg += `<g class="${c3}" opacity="${op('id')}">${drawPillBadge(56, 304, 'Id = +0.153', '#e11d48', IdPt)}</g>`;
+          svg += `<g class="${c3}" opacity="${op('iq')}">${drawPillBadge(272, 396, 'Iq = 0.887', '#059669', IqPt)}</g>`;
+          svg += `<g class="${c3}" opacity="${op('ia')}">${drawPillBadge(284, 336, 'γ = 9.81°', '#2563eb')}</g>`;
+          svg += `<g class="${c3}" opacity="${op('ia')}">${drawPillBadge(330, 290, 'Ia = 0.900', '#2563eb', IaPt)}</g>`;
+        }
+        if (s >= 4 && showV && showI) {
+          const midPhi = toXY(165, (EX.gammaDeg + EX.deltaDeg) / 2, 1);
+          svg += `<g class="${c4}" opacity="${op('phi')}">${drawPillBadge(222, 188, 'φ = 22.34° (ATRASA → fp=0.925 i)', '#7c3aed', midPhi)}</g>`;
+        }
+        if (s >= 5 && showV) {
+          const midXqIq = { x: (Ef.x + BlondelCorner.x) / 2, y: (Ef.y + BlondelCorner.y) / 2 };
+          const midXdId = { x: (BlondelCorner.x + Vt.x) / 2, y: (BlondelCorner.y + Vt.y) / 2 };
+          svg += `<g class="${c5}" opacity="${op('blondel')}">
+            ${drawPillBadge(558, 250, '+jXqIq = 0.532', '#ea580c', midXqIq)}
+            ${drawPillBadge(520, 128, '+jXdId = 0.153', '#e11d48', midXdId)}
+          </g>`;
+          svg += `<g class="${c5}" opacity="${op('eq')}">${drawPillBadge(475, 424, 'EQ = 0.939', '#ea580c', EQPt)}</g>`;
+        }
+      } else {
+        // Marco: Vt horizontal (0°)
+        if (showV) {
+          svg += `<g opacity="${op('vt')}">${drawPillBadge(505, 130, 'Vt = 1.00∠0°', '#0f172a', Vt)}</g>`;
+        }
+        if (s >= 2) {
+          svg += `<g class="${c2}">${drawPillBadge(528, 412, 'Eje +q', '#059669')}${drawPillBadge(295, 24, 'Eje +d', '#e11d48')}</g>`;
+          if (showV) {
+            svg += `<g class="${c2}" opacity="${op('ef')}">${drawPillBadge(482, 370, 'Ef = 1.00∠-32.15°', '#059669', Ef)}</g>`;
+            svg += `<g class="${c2}" opacity="${op('ef')}">${drawPillBadge(248, 212, 'δ = 32.15°', '#ea580c')}</g>`;
+          }
+        }
+        if (s >= 3 && showI) {
+          svg += `<g class="${c3}" opacity="${op('id')}">${drawPillBadge(70, 114, 'Id = +0.153', '#e11d48', IdPt)}</g>`;
+          svg += `<g class="${c3}" opacity="${op('iq')}">${drawPillBadge(215, 310, 'Iq = 0.887', '#059669', IqPt)}</g>`;
+          svg += `<g class="${c3}" opacity="${op('ia')}">${drawPillBadge(342, 266, 'Ia = 0.900∠-22.3°', '#2563eb', IaPt)}</g>`;
+        }
+        if (s >= 4 && showV && showI) {
+          const midPhi = toXY(165, (EX.gammaDeg + EX.deltaDeg) / 2, 1);
+          svg += `<g class="${c4}" opacity="${op('phi')}">${drawPillBadge(425, 198, 'φ = 22.34° (ATRASA → Inductivo)', '#7c3aed', midPhi)}</g>`;
+        }
+        if (s >= 5 && showV) {
+          const midXqIq = { x: (Ef.x + BlondelCorner.x) / 2, y: (Ef.y + BlondelCorner.y) / 2 };
+          const midXdId = { x: (BlondelCorner.x + Vt.x) / 2, y: (BlondelCorner.y + Vt.y) / 2 };
+          svg += `<g class="${c5}" opacity="${op('blondel')}">
+            ${drawPillBadge(566, 266, '+jXqIq = 0.532', '#ea580c', midXqIq)}
+            ${drawPillBadge(556, 178, '+jXdId = 0.153', '#e11d48', midXdId)}
+          </g>`;
+          svg += `<g class="${c5}" opacity="${op('eq')}">${drawPillBadge(355, 412, 'EQ = 0.939', '#ea580c', EQPt)}</g>`;
+        }
+      }
+
+      // Leyenda discreta de escala
+      svg += `
+        <rect x="10" y="432" width="260" height="20" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" />
+        <text x="18" y="445.5" font-size="9.5" font-weight="700" font-family="Inter, sans-serif" fill="#475569">
+          Escalas: V ≠ I para máxima claridad visual
+        </text>
+      `;
+
+      document.getElementById('phasor-svg').innerHTML = svg;
+      const modalSvg = document.getElementById('phasor-svg-modal');
+      if (modalSvg) modalSvg.innerHTML = svg;
+    }
+
+    // =========================================================================
+    // MÓDULO 1: ROTOR ANIMADO EN SVG (SINCRONIZADO CON δ DEL EXPLORADOR)
+    // =========================================================================
+    function toggleRotorAnim() {
+      appState.rotorRunning = !appState.rotorRunning;
+      document.getElementById('btn-toggle-rotor').textContent = appState.rotorRunning ? '⏸ Pausar' : '▶ Reanudar';
+    }
+
+    function updateRotorSVG() {
+      const cx = 135, cy = 103;
+      const rotorAng = appState.rotorAngleDeg;
+      // En modo motor, el campo del estator Fs ADELANTA al rotor en +δ (en SVG antihorario = ángulo menor)
+      const statorAng = rotorAng - appState.expDelta;
+
+      document.getElementById('rotor-group').setAttribute('transform', `translate(${cx}, ${cy}) rotate(${rotorAng})`);
+      document.getElementById('stator-field-group').setAttribute('transform', `translate(${cx}, ${cy}) rotate(${statorAng})`);
+
+      // Arco de δ entre Fs y eje +d del rotor
+      const rArc = 52;
+      const a1 = ((statorAng - 90) * Math.PI) / 180;
+      const a2 = ((rotorAng - 90) * Math.PI) / 180;
+      const x1 = cx + rArc * Math.cos(a1), y1 = cy + rArc * Math.sin(a1);
+      const x2 = cx + rArc * Math.cos(a2), y2 = cy + rArc * Math.sin(a2);
+      const arcEl = document.getElementById('rotor-delta-arc');
+      if (appState.expDelta > 0.5) {
+        arcEl.setAttribute('d', `M ${x1} ${y1} A ${rArc} ${rArc} 0 0 1 ${x2} ${y2}`);
+      } else {
+        arcEl.setAttribute('d', '');
+      }
+    }
+
+    // =========================================================================
+    // MÓDULO 3: EXPLORADOR INTERACTIVO DE CURVAS P(δ), Q(δ) e Ia(δ)
+    // =========================================================================
+    function calcPoint(deltaDeg, EfVal) {
+      const rad = (deltaDeg * Math.PI) / 180;
+      const cosD = Math.cos(rad);
+      const sinD = Math.sin(rad);
+      const Pexc = (EX.Vt * EfVal / EX.Xd) * sinD;
+      const Prel = 0.5 * EX.Vt * EX.Vt * (1 / EX.Xq - 1 / EX.Xd) * Math.sin(2 * rad);
+      const P = Pexc + Prel;
+      const Iq = (EX.Vt * sinD) / EX.Xq;
+      const Id = (EfVal - EX.Vt * cosD) / EX.Xd;
+      const Ia = Math.hypot(Iq, Id);
+      const Qabs = (EX.Vt * sinD) * Iq - (EX.Vt * cosD) * Id;
+      const fp = (Ia > 1e-4) ? Math.min(1, Math.abs(P) / (EX.Vt * Ia)) : 1.0;
+      return { Pexc, Prel, P, Qabs, Ia, fp, Iq, Id };
+    }
+
+    function onExplorerInput() {
+      appState.expDelta = parseFloat(document.getElementById('slider-delta').value);
+      appState.expEf = parseFloat(document.getElementById('slider-ef').value);
+      updateExplorerUI();
+      drawCurvesCanvas();
+    }
+
+    function applyExplorerPreset(deltaDeg, efVal) {
+      appState.expDelta = deltaDeg;
+      appState.expEf = efVal;
+      document.getElementById('slider-delta').value = deltaDeg;
+      document.getElementById('slider-ef').value = efVal;
+      updateExplorerUI();
+      drawCurvesCanvas();
+    }
+
+    function updateExplorerUI() {
+      const r = calcPoint(appState.expDelta, appState.expEf);
+      document.getElementById('exp-delta-val').textContent = `${appState.expDelta.toFixed(2)}°`;
+      document.getElementById('exp-ef-val').textContent = `${appState.expEf.toFixed(2)} pu`;
+
+      document.getElementById('tel-delta').textContent = `${appState.expDelta.toFixed(2)}°`;
+      document.getElementById('tel-ef').textContent = appState.expEf.toFixed(2);
+      document.getElementById('tel-ia').textContent = r.Ia.toFixed(3);
+      document.getElementById('tel-p').textContent = r.P.toFixed(3);
+      document.getElementById('tel-q').textContent = `${r.Qabs >= 0 ? '+' : ''}${r.Qabs.toFixed(3)}`;
+      document.getElementById('tel-fp').textContent = r.fp.toFixed(3);
+
+      const badge = document.getElementById('exp-char-badge');
+      const rTelDelta = document.getElementById('rotor-tel-delta');
+      const rTelChar = document.getElementById('rotor-tel-char');
+      rTelDelta.textContent = `${appState.expDelta.toFixed(2)}°`;
+
+      if (Math.abs(r.Qabs) < 0.015) {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-emerald-100 text-emerald-800';
+        badge.textContent = 'UNITARIO';
+        rTelChar.textContent = 'UNITARIO';
+        rTelChar.setAttribute('fill', '#059669');
+      } else if (r.Qabs > 0) {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-amber-100 text-amber-800';
+        badge.textContent = 'INDUCTIVO (atraso)';
+        rTelChar.textContent = 'INDUCTIVO';
+        rTelChar.setAttribute('fill', '#d97706');
+      } else {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-cyan-100 text-cyan-800';
+        badge.textContent = 'CAPACITIVO (adelanto)';
+        rTelChar.textContent = 'CAPACITIVO';
+        rTelChar.setAttribute('fill', '#0891b2');
+      }
+    }
+
+    function drawCurvesCanvas() {
+      const canvas = document.getElementById('canvas-curves');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const W = rect.width, H = rect.height;
+
+      ctx.clearRect(0, 0, W, H);
+      const pad = { top: 14, right: 16, bottom: 26, left: 38 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const yMin = -0.60;
+      const yMax = 1.85;
+      const mapX = deg => pad.left + (deg / 90) * plotW;
+      const mapY = v => pad.top + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+      // Sombreado suave zona capacitiva (Q < 0)
+      ctx.fillStyle = 'rgba(6, 182, 212, 0.08)';
+      ctx.fillRect(pad.left, mapY(0), plotW, mapY(yMin) - mapY(0));
+
+      // Grilla
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 9.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      [-0.4, 0, 0.4, 0.8, 1.2, 1.6].forEach(v => {
+        const py = mapY(v);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, py);
+        ctx.lineTo(pad.left + plotW, py);
+        ctx.stroke();
+        ctx.fillText(v.toFixed(1), pad.left - 5, py);
+      });
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      [0, 15, 30, 45, 60, 75, 90].forEach(deg => {
+        const px = mapX(deg);
+        ctx.beginPath();
+        ctx.moveTo(px, pad.top);
+        ctx.lineTo(px, pad.top + plotH);
+        ctx.stroke();
+        ctx.fillText(`${deg}°`, px, pad.top + plotH + 5);
+      });
+
+      // Eje Q = 0
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, mapY(0));
+      ctx.lineTo(pad.left + plotW, mapY(0));
+      ctx.stroke();
+
+      // Línea horizontal Ia = 0.9 pu
+      ctx.save();
+      ctx.strokeStyle = '#9333ea';
+      ctx.lineWidth = 1.1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, mapY(0.9));
+      ctx.lineTo(pad.left + plotW, mapY(0.9));
+      ctx.stroke();
+      ctx.restore();
+
+      const plotCurve = (fn, color, width, dash = []) => {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        for (let deg = 0; deg <= 90; deg += 1.5) {
+          const val = Math.max(yMin, Math.min(yMax, fn(deg)));
+          const px = mapX(deg), py = mapY(val);
+          if (deg === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      const ef = appState.expEf;
+      plotCurve(d => calcPoint(d, ef).Pexc, '#10b981', 1.4, [4, 4]);
+      plotCurve(d => calcPoint(d, ef).Prel, '#0891b2', 1.4, [3, 3]);
+      plotCurve(d => calcPoint(d, ef).Ia, '#9333ea', 1.7, [5, 3]);
+      plotCurve(d => calcPoint(d, ef).Qabs, '#f59e0b', 2.2, []);
+      plotCurve(d => calcPoint(d, ef).P, '#4f46e5', 2.6, []);
+
+      // Punto límite de estabilidad estática (para Ef = 1.0)
+      if (Math.abs(ef - 1.0) < 0.02) {
+        const pLim = calcPoint(EX.deltaMaxDeg, ef);
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath();
+        ctx.arc(mapX(EX.deltaMaxDeg), mapY(pLim.P), 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Marcador vertical en δ seleccionado
+      const curX = mapX(appState.expDelta);
+      const cur = calcPoint(appState.expDelta, ef);
+      ctx.save();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(curX, pad.top);
+      ctx.lineTo(curX, pad.top + plotH);
+      ctx.stroke();
+      ctx.restore();
+
+      // Puntos destacados en P y Q
+      ctx.fillStyle = '#4f46e5';
+      ctx.beginPath();
+      ctx.arc(curX, mapY(cur.P), 4.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(curX, mapY(cur.Qabs), 4.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(pad.left, pad.top, plotW, plotH);
+    }
+
+    // =========================================================================
+    // BUCLE DE ANIMACIÓN E INICIALIZACIÓN
+    // =========================================================================
+    // MÓDULO 3: SIMULADOR GEOMÉTRICO DEL TRIÁNGULO DE POTENCIAS (P, Q, S)
+    // =========================================================================
+    function calcPoint(deltaDeg, EfVal) {
+      const rad = (deltaDeg * Math.PI) / 180;
+      const cosD = Math.cos(rad);
+      const sinD = Math.sin(rad);
+      const Pexc = (EX.Vt * EfVal / EX.Xd) * sinD;
+      const Prel = 0.5 * EX.Vt * EX.Vt * (1 / EX.Xq - 1 / EX.Xd) * Math.sin(2 * rad);
+      const P = Pexc + Prel;
+      const Iq = (EX.Vt * sinD) / EX.Xq;
+      const Id = (EfVal - EX.Vt * cosD) / EX.Xd;
+      const Ia = Math.hypot(Iq, Id);
+      const Qabs = (EX.Vt * sinD) * Iq - (EX.Vt * cosD) * Id;
+      const S = Math.hypot(P, Qabs);
+      const fp = (S > 1e-4) ? Math.min(1, Math.abs(P) / S) : 1.0;
+      return { Pexc, Prel, P, Qabs, S, Ia, fp, Iq, Id };
+    }
+
+    function setTriMode(mode) {
+      appState.triMode = mode;
+      const tabM = document.getElementById('tab-tri-machine');
+      const tabD = document.getElementById('tab-tri-direct');
+      const panelM = document.getElementById('panel-tri-machine');
+      const panelD = document.getElementById('panel-tri-direct');
+
+      if (mode === 'machine') {
+        tabM.className = 'py-1.5 px-2 rounded-md text-[11px] font-extrabold bg-white text-indigo-700 shadow-sm transition';
+        tabD.className = 'py-1.5 px-2 rounded-md text-[11px] font-bold text-slate-600 hover:text-slate-900 transition';
+        panelM.classList.remove('hidden');
+        panelD.classList.add('hidden');
+        onMachineSliderInput();
+      } else {
+        tabD.className = 'py-1.5 px-2 rounded-md text-[11px] font-extrabold bg-white text-indigo-700 shadow-sm transition';
+        tabM.className = 'py-1.5 px-2 rounded-md text-[11px] font-bold text-slate-600 hover:text-slate-900 transition';
+        panelD.classList.remove('hidden');
+        panelM.classList.add('hidden');
+        syncDirectSlidersFromTarget();
+      }
+    }
+
+    function toggleTriRef() {
+      appState.triShowRef = !appState.triShowRef;
+      const btn = document.getElementById('btn-tri-ref');
+      if (appState.triShowRef) {
+        btn.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 transition';
+        btn.textContent = 'Ref. Ejercicio: ON';
+      } else {
+        btn.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200 transition';
+        btn.textContent = 'Ref. Ejercicio: OFF';
+      }
+    }
+
+    function toggleLockS() {
+      appState.triLockS = !appState.triLockS;
+      const btn = document.getElementById('btn-lock-s');
+      const phiWrap = document.getElementById('dir-phi-wrap');
+      if (appState.triLockS) {
+        btn.className = 'px-2.5 py-1 rounded-md text-[10.5px] font-extrabold bg-purple-600 text-white shadow-sm transition';
+        btn.textContent = 'S Fijo (ON)';
+        phiWrap.classList.remove('hidden');
+      } else {
+        btn.className = 'px-2.5 py-1 rounded-md text-[10.5px] font-extrabold bg-slate-200 text-slate-700 hover:bg-slate-300 transition';
+        btn.textContent = 'Libre';
+        phiWrap.classList.add('hidden');
+      }
+      syncDirectSlidersFromTarget();
+    }
+
+    function onMachineSliderInput() {
+      appState.expDelta = parseFloat(document.getElementById('slider-delta').value);
+      appState.expEf = parseFloat(document.getElementById('slider-ef').value);
+      const r = calcPoint(appState.expDelta, appState.expEf);
+      appState.triTarget = { P: r.P, Q: r.Qabs, S: r.S, Pexc: r.Pexc, Prel: r.Prel };
+      updateExplorerUI();
+    }
+
+    function applyMachinePreset(deltaDeg, efVal) {
+      appState.expDelta = deltaDeg;
+      appState.expEf = efVal;
+      document.getElementById('slider-delta').value = deltaDeg;
+      document.getElementById('slider-ef').value = efVal;
+      onMachineSliderInput();
+    }
+
+    function syncDirectSlidersFromTarget() {
+      const t = appState.triTarget;
+      const phiDeg = (t.S > 1e-4) ? (Math.atan2(t.Q, t.P) * 180) / Math.PI : 0;
+      document.getElementById('slider-dir-p').value = Math.max(0, Math.min(1.25, t.P)).toFixed(2);
+      document.getElementById('slider-dir-q').value = Math.max(-1.0, Math.min(1.0, t.Q)).toFixed(2);
+      document.getElementById('slider-dir-s').value = Math.max(0.2, Math.min(1.4, t.S)).toFixed(2);
+      document.getElementById('slider-dir-phi').value = Math.max(-75, Math.min(75, phiDeg)).toFixed(1);
+
+      document.getElementById('dir-p-val').textContent = `${t.P.toFixed(3)} pu`;
+      document.getElementById('dir-q-val').textContent = `${t.Q >= 0 ? '+' : ''}${t.Q.toFixed(3)} pu`;
+      document.getElementById('dir-s-val').textContent = `${t.S.toFixed(3)} pu`;
+      document.getElementById('dir-phi-val').textContent = `${phiDeg >= 0 ? '+' : ''}${phiDeg.toFixed(1)}°`;
+    }
+
+    function onDirectPInput(val) {
+      let P = parseFloat(val);
+      let Q = appState.triTarget.Q;
+      let S = appState.triTarget.S;
+      if (appState.triLockS) {
+        P = Math.min(P, S);
+        const signQ = Q < 0 ? -1 : 1;
+        Q = signQ * Math.sqrt(Math.max(0, S * S - P * P));
+      } else {
+        S = Math.hypot(P, Q);
+      }
+      appState.triTarget = { P, Q, S, Pexc: P, Prel: 0 };
+      syncDirectSlidersFromTarget();
+      updateExplorerUI();
+    }
+
+    function onDirectQInput(val) {
+      let Q = parseFloat(val);
+      let P = appState.triTarget.P;
+      let S = appState.triTarget.S;
+      if (appState.triLockS) {
+        Q = Math.max(-S, Math.min(S, Q));
+        P = Math.sqrt(Math.max(0, S * S - Q * Q));
+      } else {
+        S = Math.hypot(P, Q);
+      }
+      appState.triTarget = { P, Q, S, Pexc: P, Prel: 0 };
+      syncDirectSlidersFromTarget();
+      updateExplorerUI();
+    }
+
+    function onDirectSInput(val) {
+      const newS = parseFloat(val);
+      const oldS = appState.triTarget.S;
+      let P, Q;
+      if (oldS > 1e-4) {
+        const scale = newS / oldS;
+        P = appState.triTarget.P * scale;
+        Q = appState.triTarget.Q * scale;
+      } else {
+        P = newS;
+        Q = 0;
+      }
+      appState.triTarget = { P, Q, S: newS, Pexc: P, Prel: 0 };
+      syncDirectSlidersFromTarget();
+      updateExplorerUI();
+    }
+
+    function onDirectPhiInput(val) {
+      const phiRad = (parseFloat(val) * Math.PI) / 180;
+      const S = appState.triTarget.S;
+      const P = S * Math.cos(phiRad);
+      const Q = S * Math.sin(phiRad);
+      appState.triTarget = { P, Q, S, Pexc: P, Prel: 0 };
+      syncDirectSlidersFromTarget();
+      updateExplorerUI();
+    }
+
+    function resetDirectToExercise() {
+      appState.triTarget = { P: EX.P, Q: EX.Qabs, S: EX.Ia, Pexc: EX.Pexc, Prel: EX.Prel };
+      syncDirectSlidersFromTarget();
+      updateExplorerUI();
+    }
+
+    function updateExplorerUI() {
+      const t = appState.triTarget;
+      const fp = (t.S > 1e-4) ? Math.min(1, Math.abs(t.P) / t.S) : 1.0;
+      const phiDeg = (t.S > 1e-4) ? (Math.atan2(t.Q, t.P) * 180) / Math.PI : 0;
+
+      document.getElementById('exp-delta-val').textContent = `${appState.expDelta.toFixed(2)}°`;
+      document.getElementById('exp-ef-val').textContent = `${appState.expEf.toFixed(2)} pu`;
+
+      document.getElementById('tel-p').textContent = t.P.toFixed(3);
+      document.getElementById('tel-q').textContent = `${t.Q >= 0 ? '+' : ''}${t.Q.toFixed(3)}`;
+      document.getElementById('tel-s').textContent = t.S.toFixed(3);
+      document.getElementById('tel-fp').textContent = fp.toFixed(3);
+      document.getElementById('tel-phi').textContent = `${phiDeg >= 0 ? '+' : ''}${phiDeg.toFixed(1)}°`;
+      document.getElementById('tel-ia').textContent = (t.S / EX.Vt).toFixed(3);
+
+      const badge = document.getElementById('exp-char-badge');
+      const interp = document.getElementById('tri-interpret');
+      const rTelDelta = document.getElementById('rotor-tel-delta');
+      const rTelChar = document.getElementById('rotor-tel-char');
+      rTelDelta.textContent = `${appState.expDelta.toFixed(2)}°`;
+
+      if (Math.abs(t.Q) <= 0.008) {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-emerald-100 text-emerald-800';
+        badge.textContent = 'UNITARIO (fp = 1)';
+        rTelChar.textContent = 'UNITARIO';
+        rTelChar.setAttribute('fill', '#059669');
+        interp.innerHTML = `<strong class="text-emerald-700">Triángulo colapsado a línea horizontal ($Q \\approx 0$):</strong> toda la potencia aparente $S$ es potencia activa $P$ ($\\text{fp} = 1.000$).`;
+      } else if (t.Q > 0.008) {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-amber-100 text-amber-800';
+        badge.textContent = 'INDUCTIVO (atraso)';
+        rTelChar.textContent = 'INDUCTIVO';
+        rTelChar.setAttribute('fill', '#d97706');
+        interp.innerHTML = `<strong class="text-amber-700">Zona Inductiva ($+Q_{\\text{abs}}$):</strong> el triángulo apunta hacia arriba; el motor absorbe reactivos de la red ($\\phi = +${phiDeg.toFixed(1)}^\\circ$, $\\text{fp} = ${fp.toFixed(3)}$ en atraso).`;
+      } else {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-cyan-100 text-cyan-800';
+        badge.textContent = 'CAPACITIVO (adelanto)';
+        rTelChar.textContent = 'CAPACITIVO';
+        rTelChar.setAttribute('fill', '#0891b2');
+        interp.innerHTML = `<strong class="text-cyan-700">¡Triángulo reflejado a Zona Capacitiva ($-Q_{\\text{abs}}$)!</strong> El motor sobreexcitado inyecta reactivos a la red ($\\phi = ${phiDeg.toFixed(1)}^\\circ$, $\\text{fp} = ${fp.toFixed(3)}$ en adelanto).`;
+      }
+      renderMathInTarget(interp);
+    }
+
+    function drawCanvasPill(ctx, cx, cy, text, color, W, H) {
+      ctx.font = '800 10px JetBrains Mono, monospace';
+      const tw = ctx.measureText(text).width;
+      const pw = tw + 12;
+      const ph = 18;
+      const x = Math.max(pw / 2 + 4, Math.min(W - pw / 2 - 4, cx));
+      const y = Math.max(ph / 2 + 4, Math.min(H - ph / 2 - 4, cy));
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.roundRect(x - pw / 2, y - ph / 2, pw, ph, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y + 0.5);
+      ctx.restore();
+    }
+
+    function drawPowerTriangle() {
+      const canvas = document.getElementById('canvas-triangle');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const W = rect.width, H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Escala uniforme 1:1 para que círculos de S y ángulos rectos sean exactos
+      const ox = 36;
+      const oy = H * 0.50;
+      const scale = Math.min((W - ox - 30) / 1.48, (H * 0.44) / 1.05);
+
+      const toX = p => ox + p * scale;
+      const toY = q => oy - q * scale;
+
+      // 1. Zonas sombreadas Inductiva (+Q arriba) y Capacitiva (-Q abajo)
+      ctx.fillStyle = 'rgba(254, 243, 199, 0.36)';
+      ctx.fillRect(0, 0, W, oy);
+      ctx.fillStyle = 'rgba(207, 250, 254, 0.36)';
+      ctx.fillRect(0, oy, W, H - oy);
+
+      // Cuadrícula sutil cada 0.2 pu
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.lineWidth = 1;
+      for (let p = 0; p <= 1.6; p += 0.2) {
+        const x = toX(p);
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let q = -1.2; q <= 1.2; q += 0.2) {
+        const y = toY(q);
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+
+      // Etiquetas de zonas
+      ctx.font = '800 9px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = 'rgba(180, 83, 9, 0.65)';
+      ctx.fillText('ZONA INDUCTIVA (+Q abs · Atraso)', W - 8, 13);
+      ctx.fillStyle = 'rgba(14, 116, 144, 0.70)';
+      ctx.fillText('ZONA CAPACITIVA (−Q abs · Adelanto)', W - 8, H - 8);
+
+      // Ejes cartesianos P y Q
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(10, oy); ctx.lineTo(W - 8, oy);
+      ctx.moveTo(ox, 8); ctx.lineTo(ox, H - 8);
+      ctx.stroke();
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '700 9.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('+Q', ox + 5, 13);
+      ctx.fillText('−Q', ox + 5, H - 8);
+      ctx.textAlign = 'right';
+      ctx.fillText('P (pu)', W - 8, oy - 5);
+
+      const c = appState.triCurrent;
+      const px = toX(c.P);
+      const qy = toY(c.Q);
+      const Srad = c.S * scale;
+
+      // 2. Círculo punteado de potencia aparente constante S
+      if (Srad > 8) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(79, 70, 229, 0.28)';
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(ox, oy, Srad, -Math.PI / 2, Math.PI / 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. Triángulo fantasma de referencia del Ejercicio (P=0.8325, Q=+0.3421)
+      if (appState.triShowRef) {
+        const rx = toX(EX.P), ry = toY(EX.Qabs);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.55)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(rx, oy);
+        ctx.lineTo(rx, ry);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 4. Relleno dinámico del triángulo según carácter
+      const isUni = Math.abs(c.Q) <= 0.008;
+      const isInd = c.Q > 0.008;
+      const qColor = isUni ? '#059669' : (isInd ? '#d97706' : '#0891b2');
+      const fillTint = isUni
+        ? 'rgba(16, 185, 129, 0.20)'
+        : (isInd ? 'rgba(245, 158, 11, 0.17)' : 'rgba(6, 182, 212, 0.18)');
+
+      ctx.fillStyle = fillTint;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(px, oy);
+      ctx.lineTo(px, qy);
+      ctx.closePath();
+      ctx.fill();
+
+      // Marca de ángulo recto 90° en (P, 0)
+      if (c.P > 0.08 && Math.abs(c.Q) > 0.08) {
+        const sq = 9;
+        const dirY = c.Q >= 0 ? -sq : sq;
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(px - sq, oy);
+        ctx.lineTo(px - sq, oy + dirY);
+        ctx.lineTo(px, oy + dirY);
+        ctx.stroke();
+      }
+
+      // Arco sombreado del ángulo φ en el origen
+      const phiRad = Math.atan2(c.Q, c.P);
+      if (c.S > 0.12 && Math.abs(phiRad) > 0.03) {
+        const arcR = Math.min(38, Srad * 0.42);
+        ctx.save();
+        ctx.fillStyle = isInd ? 'rgba(217, 119, 6, 0.22)' : 'rgba(8, 145, 178, 0.22)';
+        ctx.strokeStyle = qColor;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.arc(ox, oy, arcR, 0, -phiRad, phiRad > 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(ox, oy, arcR, 0, -phiRad, phiRad > 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 5. Cateto horizontal P (verde esmeralda) + división Pexc/Prel en Modo Máquina
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(px, oy);
+      ctx.stroke();
+
+      if (appState.triMode === 'machine' && c.Pexc > 0.03 && c.Prel > 0.03) {
+        const xExc = toX(c.Pexc);
+        ctx.strokeStyle = '#0f766e';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(xExc, oy - 4);
+        ctx.lineTo(xExc, oy + 4);
+        ctx.stroke();
+      }
+
+      // 6. Cateto vertical Q (naranja/ámbar si +Q, cian si -Q)
+      if (!isUni) {
+        ctx.strokeStyle = qColor;
+        ctx.lineWidth = 3.0;
+        ctx.beginPath();
+        ctx.moveTo(px, oy);
+        ctx.lineTo(px, qy);
+        ctx.stroke();
+      }
+
+      // 7. Hipotenusa S (índigo intenso) con punta de flecha vectorial
+      ctx.strokeStyle = '#312e81';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(px, qy);
+      ctx.stroke();
+
+      if (Srad > 14) {
+        const ang = Math.atan2(qy - oy, px - ox);
+        const head = 9;
+        ctx.fillStyle = '#312e81';
+        ctx.beginPath();
+        ctx.moveTo(px, qy);
+        ctx.lineTo(px - head * Math.cos(ang - 0.42), qy - head * Math.sin(ang - 0.42));
+        ctx.lineTo(px - head * Math.cos(ang + 0.42), qy - head * Math.sin(ang + 0.42));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Vértice destacado (P, Q)
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#312e81';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(px, qy, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 8. Cápsulas blancas (pill labels) posicionadas en el exterior sin solapamientos
+      const pLabelY = (c.Q >= 0) ? oy + 16 : oy - 16;
+      drawCanvasPill(ctx, (ox + px) / 2, pLabelY, `P=${c.P.toFixed(2)}`, '#059669', W, H);
+
+      if (!isUni) {
+        drawCanvasPill(ctx, px + 36, (oy + qy) / 2, `Q=${c.Q >= 0 ? '+' : ''}${c.Q.toFixed(2)}`, qColor, W, H);
+      }
+
+      const sLabelOffset = (c.Q >= 0) ? -16 : 16;
+      drawCanvasPill(ctx, (ox + px) / 2 - 14, (oy + qy) / 2 + sLabelOffset, `S=${c.S.toFixed(2)}`, '#312e81', W, H);
+    }
+
+    // =========================================================================
+    // BUCLE DE ANIMACIÓN E INICIALIZACIÓN
+    // =========================================================================
+    function animateLoop() {
+      if (appState.rotorRunning) {
+        appState.rotorAngleDeg = (appState.rotorAngleDeg - 0.9) % 360;
+      }
+      // Interpolación suave (lerp) del Triángulo de Potencias
+      const lerp = 0.16;
+      ['P', 'Q', 'S', 'Pexc', 'Prel'].forEach(k => {
+        appState.triCurrent[k] += (appState.triTarget[k] - appState.triCurrent[k]) * lerp;
+      });
+      updateRotorSVG();
+      drawPowerTriangle();
+      requestAnimationFrame(animateLoop);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closePhasorModal();
+    });
+
+    window.addEventListener('resize', () => {
+      drawPowerTriangle();
+    });
+
+    window.addEventListener('load', () => {
+      updateUI();
+      updateExplorerUI();
+      drawPowerTriangle();
+      animateLoop();
+    });
+  </script>
+</body>
+</html>
