@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCC Derivación (Shunt) — Problema 8: Curva de Magnetización, Reacción de Armadura y Compuesto</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- KaTeX 0.16.11 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Google Fonts: Inter y JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .transition-smooth {
+      transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] .chevron-icon {
+      transform: rotate(180deg);
+    }
+    .chevron-icon {
+      transition: transform 0.25s ease;
+    }
+    .katex {
+      font-size: 1.03em;
+    }
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.2rem 0;
+      margin: 0.35rem 0;
+    }
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -28;
+      }
+    }
+    .animate-flow {
+      animation: dashFlow 0.95s linear infinite;
+    }
+    @keyframes revealPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    .reveal-new {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: revealPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    input[type="range"] {
+      accent-color: #4f46e5;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       1. ENCABEZADO SUPERIOR INSTITUCIONAL UdeC + PROGRESO
+       ===================================================================== -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-400">
+            <span>UdeC · Depto. Ingeniería Eléctrica · Conversión Electromecánica · Prof. Juan A. Tapia</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5">
+            MCC Derivación (Shunt) — Problema 8: Curva de Magnetización, Reacción de Armadura y Compuesto
+          </h1>
+        </div>
+
+        <!-- Barra de progreso de autoevaluación -->
+        <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between sm:justify-end gap-4 shrink-0">
+          <div class="min-w-[185px]">
+            <div class="flex items-center justify-between text-xs font-bold mb-1">
+              <span class="text-slate-300">Autoevaluación</span>
+              <span id="progress-text" class="text-emerald-400 font-mono-code">0 / 4 pasos verificados</span>
+            </div>
+            <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+              <div id="progress-bar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 0%;"></div>
+            </div>
+          </div>
+          <button onclick="resetAllQuiz()"
+            class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold text-slate-200 transition border border-slate-600">
+            Reiniciar
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       CONTENIDO PRINCIPAL
+       ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+
+    <!-- 2. TARJETA COMPACTA DEL ENUNCIADO Y TABLA DE VACÍO -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <details open>
+        <summary class="px-5 py-3.5 cursor-pointer flex items-center justify-between bg-slate-50/90 hover:bg-slate-100 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-0.5 rounded-md bg-slate-900 text-amber-400 text-xs font-extrabold uppercase tracking-wider">Enunciado</span>
+            <span class="font-bold text-slate-900 text-sm sm:text-base">Problema 8 (Listado MCC) — Motor Derivación 10 Hp, 230 V</span>
+          </div>
+          <svg class="chevron-icon w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+          </svg>
+        </summary>
+        <div class="px-5 py-4 space-y-3 text-sm text-slate-700 leading-relaxed border-t border-slate-100">
+          <p>
+            "Un motor derivación de $10\text{ Hp}$, $230\text{ V}$, $200\text{ espiras por polo}$ en su devanado de excitación, tiene una resistencia del inducido (incluyendo escobillas) de $0{,}2\,\Omega$. La del devanado de conmutación es de $0{,}041\,\Omega$, y la del devanado de excitación <em>shunt</em> (excluyendo el reóstato) es de $235\,\Omega$. En vacío, a tensión nominal y variando la resistencia del inductor, se han obtenido los datos de la tabla. La corriente del inducido es despreciable en la marcha en vacío. Cuando el motor trabaja a plena carga la corriente en el inducido es de $37{,}5\text{ A}$, la del campo es de $0{,}77\text{ A}$ y la velocidad es de $1180\text{ rpm}$."
+          </p>
+
+          <!-- Fichas rápidas de parámetros -->
+          <div class="flex flex-wrap gap-1.5 font-mono-code text-[11px]">
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 font-bold border border-slate-200">Vt = 230 V</span>
+            <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 font-bold border border-rose-200">Ra = 0.2 + 0.041 = 0.241 Ω</span>
+            <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800 font-bold border border-indigo-200">Rf,sh = 235 Ω</span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">Nf = 200 esp/polo</span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 font-bold border border-amber-200">Plena carga: Ia = 37.5 A · If = 0.77 A · n = 1180 rpm</span>
+          </div>
+
+          <!-- Tabla experimental de vacío (con fila Ea@1200 visible desde Paso 2+) -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-center text-xs font-mono-code">
+              <thead class="bg-slate-100 text-slate-700 font-bold">
+                <tr>
+                  <th class="py-2 px-3 text-left border-b border-slate-200">Dato de Vacío ($V_t = 230\text{ V}$)</th>
+                  <th class="py-2 px-3 border-b border-slate-200">Punto 1</th>
+                  <th class="py-2 px-3 border-b border-slate-200">Punto 2</th>
+                  <th class="py-2 px-3 border-b border-slate-200">Punto 3</th>
+                  <th class="py-2 px-3 border-b border-slate-200 bg-indigo-50 text-indigo-800">Punto 4 (Nom.)</th>
+                  <th class="py-2 px-3 border-b border-slate-200">Punto 5</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <td class="py-1.5 px-3 text-left font-bold text-slate-700 bg-slate-50">$I_f$ [A]</td>
+                  <td class="py-1.5 px-3">0.932</td>
+                  <td class="py-1.5 px-3">0.880</td>
+                  <td class="py-1.5 px-3">0.830</td>
+                  <td class="py-1.5 px-3 bg-indigo-50/60 font-bold text-indigo-800">0.770</td>
+                  <td class="py-1.5 px-3">0.725</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5 px-3 text-left font-bold text-slate-700 bg-slate-50">$n_0$ [RPM]</td>
+                  <td class="py-1.5 px-3">1104</td>
+                  <td class="py-1.5 px-3">1130</td>
+                  <td class="py-1.5 px-3">1160</td>
+                  <td class="py-1.5 px-3 bg-indigo-50/60 font-bold text-indigo-800">1200</td>
+                  <td class="py-1.5 px-3">1240</td>
+                </tr>
+                <tr id="row-ea1200" class="hidden bg-emerald-50/60 text-emerald-900 font-bold">
+                  <td class="py-1.5 px-3 text-left">$E_{a@1200} = 230 \cdot \frac{1200}{n_0}$ [V]</td>
+                  <td class="py-1.5 px-3">250.00</td>
+                  <td class="py-1.5 px-3">244.25</td>
+                  <td class="py-1.5 px-3">237.93</td>
+                  <td class="py-1.5 px-3 bg-emerald-100/80">230.00</td>
+                  <td class="py-1.5 px-3">222.58</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- 3. BARRA DE NAVEGACIÓN DE LOS 4 PASOS -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-500">
+          Selecciona el paso a resolver y observa la evolución en el laboratorio visual:
+        </h2>
+        <span id="badge-active-step" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">
+          Paso 1 activo · Par electromagnético a plena carga
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <button id="step-btn-1" onclick="selectStep(1)"
+          class="text-left p-3.5 rounded-xl border-2 border-blue-600 bg-blue-50/90 shadow-sm transition-smooth flex flex-col justify-between">
+          <div class="flex items-center justify-between w-full gap-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700">Paso 1 (a)</span>
+            <span id="step-check-1" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-600">Pendiente</span>
+          </div>
+          <div class="font-bold text-slate-900 mt-1 text-xs sm:text-sm">Par electromagnético a plena carga</div>
+          <p class="text-[11px] text-slate-600 mt-0.5">$R_a$ total, $E_a$, $\omega_m$ y $T_{em}$.</p>
+        </button>
+
+        <button id="step-btn-2" onclick="selectStep(2)"
+          class="text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-orange-400 bg-white transition-smooth flex flex-col justify-between">
+          <div class="flex items-center justify-between w-full gap-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-600">Paso 2 (b)</span>
+            <span id="step-check-2" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-600">Pendiente</span>
+          </div>
+          <div class="font-bold text-slate-900 mt-1 text-xs sm:text-sm">Reacción del inducido [A-v/polo]</div>
+          <p class="text-[11px] text-slate-600 mt-0.5">Curva $E_{a@1200}$, $I_{f,\text{ef}}$ y $F_{\text{AR}}$.</p>
+        </button>
+
+        <button id="step-btn-3" onclick="selectStep(3)"
+          class="text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-emerald-400 bg-white transition-smooth flex flex-col justify-between">
+          <div class="flex items-center justify-between w-full gap-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Paso 3 (c)</span>
+            <span id="step-check-3" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-600">Pendiente</span>
+          </div>
+          <div class="font-bold text-slate-900 mt-1 text-xs sm:text-sm">Par de arranque a 75 A (Exc. máx.)</div>
+          <p class="text-[11px] text-slate-600 mt-0.5">$I_{f,\max}$, $2\Delta I_{f,\text{AR}}$ y $T_{\text{arr}}$.</p>
+        </button>
+
+        <button id="step-btn-4" onclick="selectStep(4)"
+          class="text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-purple-400 bg-white transition-smooth flex flex-col justify-between">
+          <div class="flex items-center justify-between w-full gap-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-700">Paso 4 (d)</span>
+            <span id="step-check-4" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-600">Pendiente</span>
+          </div>
+          <div class="font-bold text-slate-900 mt-1 text-xs sm:text-sm">Diseño del devanado serie (1100 rpm)</div>
+          <p class="text-[11px] text-slate-600 mt-0.5">Compuesto acumulativo y $N_s$.</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         4. LAYOUT DE 2 COLUMNAS EN ESCRITORIO (lg:grid-cols-12)
+         =================================================================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- ===============================================================
+           COLUMNA IZQUIERDA (6 cols): FLUJO PEDAGÓGICO ESTRICTO
+           =============================================================== -->
+      <div class="lg:col-span-6 space-y-5">
+
+        <!-- (1) TEORÍA Y FÍSICA DEL PASO -->
+        <section id="theory-card" class="bg-white rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-blue-600 p-5 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span id="theory-icon" class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-extrabold text-sm">⚡</span>
+            <div>
+              <span id="theory-kicker" class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700">
+                1. Teoría y Física del Paso (¿Por qué usamos estas fórmulas?)
+              </span>
+              <h3 id="theory-title" class="font-extrabold text-slate-900 text-base"></h3>
+            </div>
+          </div>
+          <div id="theory-body" class="text-sm text-slate-700 leading-relaxed space-y-2.5"></div>
+        </section>
+
+        <!-- (2) FÓRMULAS CLAVE DEL PASO -->
+        <section id="formula-card" class="rounded-2xl shadow-sm border-2 border-blue-200 bg-blue-50/50 p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span id="formula-label" class="text-xs font-extrabold uppercase tracking-wider text-blue-800">
+              2. Fórmulas Clave del Paso
+            </span>
+            <span id="formula-stage-tag" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white border border-blue-200 text-blue-800">
+              Inciso (a)
+            </span>
+          </div>
+          <div id="formula-body" class="text-slate-900 text-sm space-y-2 overflow-x-auto"></div>
+        </section>
+
+        <!-- (3) AUTOEVALUACIÓN NUMÉRICA -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">3. Autoevaluación Numérica</span>
+              <h3 id="quiz-title" class="font-extrabold text-slate-900 text-sm sm:text-base">Verifica tus resultados</h3>
+            </div>
+            <span id="quiz-status-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 shrink-0">Pendiente</span>
+          </div>
+
+          <div id="quiz-inputs-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="verifyCurrentStep()"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-sm">
+              Verificar
+            </button>
+            <button onclick="toggleHint()"
+              class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">
+              Pista
+            </button>
+          </div>
+
+          <div id="quiz-hint" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed"></div>
+          <div id="quiz-feedback" class="hidden p-3.5 rounded-xl text-xs font-semibold leading-relaxed"></div>
+        </section>
+
+        <!-- (4) ACORDEÓN DE DESARROLLO NUMÉRICO COMPLETO -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <details id="derivation-details">
+            <summary class="px-5 py-3.5 cursor-pointer flex items-center justify-between bg-slate-50 hover:bg-slate-100 transition text-sm font-bold text-indigo-700">
+              <span id="derivation-summary-text">Ver desarrollo numérico completo del Paso 1</span>
+              <svg class="chevron-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+            <div id="derivation-body" class="px-5 py-4 space-y-3 text-sm text-slate-700 border-t border-slate-100 leading-relaxed"></div>
+          </details>
+        </section>
+
+        <!-- NAVEGACIÓN -->
+        <div class="flex items-center justify-between pt-1">
+          <button id="btn-prev-step" onclick="changeStep(-1)"
+            class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-bold transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed">
+            ← Paso anterior
+          </button>
+          <button id="btn-next-step" onclick="changeStep(1)"
+            class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed">
+            Paso siguiente →
+          </button>
+        </div>
+
+      </div>
+
+      <!-- ===============================================================
+           COLUMNA DERECHA (6 cols, STICKY): LABORATORIO VISUAL ANIMADO
+           =============================================================== -->
+      <aside class="lg:col-span-6 lg:sticky lg:top-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-4 space-y-4">
+
+          <!-- ===========================================================
+               MÓDULO 1: CIRCUITO EQUIVALENTE ANIMADO PROGRESIVO (SVG)
+               =========================================================== -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                1. Circuito Equivalente Animado Progresivo
+              </h3>
+              <div class="flex items-center gap-1.5">
+                <span id="circuit-step-badge" class="text-[10.5px] font-extrabold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full">
+                  Paso 1 · Shunt Plena Carga
+                </span>
+                <button onclick="replayCircuitAnim()" title="Repetir animación"
+                  class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10.5px] font-bold transition">
+                  ↺ Repetir
+                </button>
+                <button onclick="openModal('circuit')"
+                  class="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-[10.5px] font-bold transition">
+                  🔍 Ampliar
+                </button>
+              </div>
+            </div>
+
+            <div class="w-full rounded-xl bg-slate-50 border border-slate-200 p-1 overflow-hidden">
+              <svg id="circuit-svg" viewBox="0 0 660 320" class="w-full h-auto select-none"></svg>
+            </div>
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <!-- ===========================================================
+               MÓDULO 2: CURVA DE MAGNETIZACIÓN PROGRESIVA (CANVAS HiDPI)
+               =========================================================== -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                2. Curva de Magnetización Progresiva ($E_{a@1200}$ vs $I_f$)
+              </h3>
+              <div class="flex items-center gap-1.5">
+                <button onclick="replayMagAnim()" title="Repetir animación de lectura"
+                  class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10.5px] font-bold transition">
+                  ↺ Repetir
+                </button>
+                <button onclick="openModal('mag')"
+                  class="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-[10.5px] font-bold transition">
+                  🔍 Ampliar
+                </button>
+              </div>
+            </div>
+
+            <div class="w-full h-[250px] rounded-xl bg-slate-50 border border-slate-200 p-1 relative">
+              <canvas id="canvas-mag" class="w-full h-full block cursor-crosshair"></canvas>
+              <div id="mag-tooltip" class="hidden pointer-events-none absolute z-10 px-2.5 py-1.5 rounded-lg bg-slate-900/95 text-white font-mono-code text-[10.5px] shadow-lg"></div>
+            </div>
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <!-- ===========================================================
+               MÓDULO 3: SIMULADOR INTERACTIVO (FMM + CURVAS n vs Ia)
+               =========================================================== -->
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                3. Simulador Interactivo: Balance FMM y Curva $n$ vs $I_a$
+              </h3>
+              <span id="sim-status-badge" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-blue-100 text-blue-800">
+                SHUNT CON AR
+              </span>
+            </div>
+
+            <!-- Controles en vivo -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-700">Armadura $I_a$:</span>
+                    <span id="sim-ia-val" class="font-mono-code font-extrabold text-indigo-700">37.5 A</span>
+                  </div>
+                  <input id="slider-ia" type="range" min="0" max="75" step="0.5" value="37.5"
+                    oninput="onSimChange()" class="w-full h-1.5 bg-slate-300 rounded-lg cursor-pointer" />
+                </div>
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-700">Reóstato $R_{\text{reost}}$:</span>
+                    <span id="sim-reost-val" class="font-mono-code font-extrabold text-emerald-700">63.7 Ω (If=0.77A)</span>
+                  </div>
+                  <input id="slider-reost" type="range" min="0" max="85" step="0.5" value="63.7"
+                    oninput="onSimChange()" class="w-full h-1.5 bg-slate-300 rounded-lg cursor-pointer" />
+                </div>
+              </div>
+
+              <!-- Interruptores estilizados -->
+              <div class="flex flex-wrap items-center gap-3 pt-1 border-t border-slate-200/80">
+                <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700">
+                  <input id="chk-ar" type="checkbox" checked onchange="onSimChange()"
+                    class="w-4 h-4 rounded accent-rose-600 cursor-pointer" />
+                  <span>Reacción de Armadura (AR)</span>
+                </label>
+                <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700">
+                  <input id="chk-series" type="checkbox" onchange="onSimChange()"
+                    class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
+                  <span>Devanado Serie $N_s = 0.623$</span>
+                </label>
+              </div>
+
+              <!-- 4 Presets rápidos -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                <button onclick="applySimPreset(0, 63.7, true, false)"
+                  class="px-2 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10.5px] font-bold transition">
+                  Vacío (0 A)
+                </button>
+                <button onclick="applySimPreset(37.5, 63.7, true, false)"
+                  class="px-2 py-1.5 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 text-[10.5px] font-bold transition">
+                  Plena Carga Shunt
+                </button>
+                <button onclick="applySimPreset(75, 0, true, false)"
+                  class="px-2 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10.5px] font-bold transition">
+                  Arranque (75 A)
+                </button>
+                <button onclick="applySimPreset(37.5, 63.7, true, true)"
+                  class="px-2 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[10.5px] font-bold transition">
+                  Compuesto 1100
+                </button>
+              </div>
+            </div>
+
+            <!-- Tarjetas métricas en tiempo real -->
+            <div class="grid grid-cols-4 gap-1.5 text-center font-mono-code text-[11px]">
+              <div class="bg-slate-50 border border-slate-200 rounded-lg py-1.5">
+                <span class="block text-[9.5px] text-slate-500">Velocidad n</span>
+                <strong id="tel-n" class="text-indigo-700">1180 rpm</strong>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-lg py-1.5">
+                <span class="block text-[9.5px] text-slate-500">FEM Ea</span>
+                <strong id="tel-ea" class="text-slate-900">220.96 V</strong>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-lg py-1.5">
+                <span class="block text-[9.5px] text-slate-500">Torque Tem</span>
+                <strong id="tel-tem" class="text-emerald-700">67.06 N·m</strong>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-lg py-1.5">
+                <span class="block text-[9.5px] text-slate-500">If,ef</span>
+                <strong id="tel-ifef" class="text-amber-700">0.738 A</strong>
+              </div>
+            </div>
+
+            <!-- Barras animadas de Balance de FMM por polo -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-[11px]">
+              <div class="flex items-center justify-between font-bold text-slate-700">
+                <span>Balance de FMM por Polo [A-v/polo]</span>
+                <span id="fmm-net-text" class="font-mono-code text-indigo-800">Fneta = 147.6 A-v</span>
+              </div>
+              <div class="space-y-1 font-mono-code text-[10px]">
+                <div class="flex items-center gap-2">
+                  <span class="w-16 text-slate-600 font-bold">+Fshunt</span>
+                  <div class="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="bar-fsh" class="h-full bg-indigo-500 transition-all duration-300 rounded-full" style="width: 70%;"></div>
+                  </div>
+                  <span id="val-fsh" class="w-14 text-right font-bold text-indigo-700">154.0</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-16 text-emerald-700 font-bold">+Fserie</span>
+                  <div class="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="bar-fser" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 0%;"></div>
+                  </div>
+                  <span id="val-fser" class="w-14 text-right font-bold text-emerald-700">0.0</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-16 text-rose-700 font-bold">−FAR</span>
+                  <div class="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="bar-far" class="h-full bg-rose-500 transition-all duration-300 rounded-full" style="width: 6%;"></div>
+                  </div>
+                  <span id="val-far" class="w-14 text-right font-bold text-rose-700">-6.4</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Gráfico Canvas HiDPI: Velocidad n vs Corriente Ia -->
+            <div class="w-full h-[205px] rounded-xl bg-slate-50 border border-slate-200 p-1">
+              <canvas id="canvas-speed" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       MODAL DE AMPLIACIÓN (SOPORTA CIRCUITO Y CURVA DE MAGNETIZACIÓN)
+       ===================================================================== -->
+  <div id="zoom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4" onclick="if(event.target === this) closeModal()">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Inspector de Alta Nitidez · MCC Problema 8</span>
+          <h3 id="modal-title" class="text-base font-extrabold">Vista Ampliada</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="replayModalAnim()"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white transition">
+            ↺ Repetir animación
+          </button>
+          <button onclick="closeModal()"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition">
+            ✕ Cerrar
+          </button>
+        </div>
+      </div>
+      <div class="p-4 bg-slate-50 flex-1 overflow-auto flex items-center justify-center">
+        <svg id="modal-circuit-svg" viewBox="0 0 660 320" class="hidden w-full max-w-4xl h-auto select-none bg-white rounded-xl border border-slate-200 shadow-sm"></svg>
+        <div id="modal-mag-wrap" class="hidden w-full max-w-4xl h-[460px] bg-white rounded-xl border border-slate-200 shadow-sm p-2">
+          <canvas id="modal-mag-canvas" class="w-full h-full block"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTES EXACTAS DEL PROBLEMA 8 (MOTOR DERIVACIÓN / SHUNT)
+    // =========================================================================
+    const P8 = {
+      Vt: 230.0,
+      Rind: 0.2,
+      Rconm: 0.041,
+      Ra: 0.241,
+      Rfsh: 235.0,
+      Nf: 200,
+      IaPC: 37.5,
+      IfPC: 0.77,
+      nPC: 1180,
+      EaPC: 230.0 - 37.5 * 0.241, // 220.9625 V
+      omega1200: (2 * Math.PI * 1200) / 60, // 125.6637 rad/s
+      deltaIfAR_PC: 0.03210, // A
+      FAR_PC: 6.42, // A-v/polo
+      IfMax: 230.0 / 235.0, // 0.97872 A
+      IfEfArr: 0.91452, // A
+      Ea1200Arr: 248.066, // V
+      Tarr: 148.05, // N·m
+      Ea1200Req: 220.9625 * (1200 / 1100), // 241.05 V
+      IfEfReq: 0.85469, // A
+      Ns: 0.6229, // esp/polo
+      // Tabla ordenada por If ascendente
+      magTable: [
+        { If: 0.725, n0: 1240, Ea1200: 230 * (1200 / 1240) }, // 222.5806
+        { If: 0.770, n0: 1200, Ea1200: 230.0 },               // 230.0000
+        { If: 0.830, n0: 1160, Ea1200: 230 * (1200 / 1160) }, // 237.9310
+        { If: 0.880, n0: 1130, Ea1200: 230 * (1200 / 1130) }, // 244.2478
+        { If: 0.932, n0: 1104, Ea1200: 230 * (1200 / 1104) }  // 250.0000
+      ]
+    };
+
+    // Interpolación/extrapolación lineal precisa sobre la curva de magnetización a 1200 rpm
+    function getEa1200(If) {
+      const tbl = P8.magTable;
+      if (If <= tbl[0].If) {
+        const slope = (tbl[1].Ea1200 - tbl[0].Ea1200) / (tbl[1].If - tbl[0].If);
+        return Math.max(80, tbl[0].Ea1200 + slope * (If - tbl[0].If));
+      }
+      for (let i = 0; i < tbl.length - 1; i++) {
+        if (If >= tbl[i].If && If <= tbl[i + 1].If) {
+          const t = (If - tbl[i].If) / (tbl[i + 1].If - tbl[i].If);
+          return tbl[i].Ea1200 + t * (tbl[i + 1].Ea1200 - tbl[i].Ea1200);
+        }
+      }
+      const last = tbl.length - 1;
+      const slope = (tbl[last].Ea1200 - tbl[last - 1].Ea1200) / (tbl[last].If - tbl[last - 1].If);
+      return tbl[last].Ea1200 + slope * (If - tbl[last].If);
+    }
+
+    // =========================================================================
+    // CONTENIDO PEDAGÓGICO DE LOS 4 PASOS
+    // =========================================================================
+    const STEPS_DATA = {
+      1: {
+        color: 'blue',
+        stageTag: 'Inciso (a)',
+        shortTitle: 'Par electromagnético a plena carga',
+        circuitBadge: 'Paso 1 · Shunt Plena Carga',
+        theoryTitle: 'Resistencia Total de Armadura y Par Electromagnético a Plena Carga',
+        theoryHtml: `
+          <p>En un motor de CC con polos de conmutación (interpolos), el devanado de conmutación va siempre conectado en <strong>SERIE con el inducido</strong>, porque su flujo debe compensar la tensión de reactancia de conmutación en forma proporcional a la corriente de armadura $I_a$.</p>
+          <p>Por lo tanto, la resistencia total de la rama de armadura es $R_a = R_{\\text{ind}} + R_{\\text{conm}} = 0.2 + 0.041 = 0.241\\,\\Omega$. La potencia que realmente cruza el entrehierro y produce movimiento en el rotor es $P_{em} = E_a I_a = T_{em}\\omega_m$.</p>
+        `,
+        formulasHtml: `
+          $$R_a = R_{\\text{ind}} + R_{\\text{conm}}, \\qquad E_a = V_t - I_a R_a$$
+          $$\\omega_m = \\frac{2\\pi}{60}n, \\qquad T_{em} = \\frac{E_a I_a}{\\omega_m}$$
+        `,
+        inputs: [
+          { label: 'FEM inducida Ea a plena carga [V]', placeholder: 'Ej: 220.96', ans: 220.96, tol: 0.15 },
+          { label: 'Par electromagnético Tem a plena carga [N·m]', placeholder: 'Ej: 67.06', ans: 67.06, tol: 0.25 }
+        ],
+        hint: 'Suma $R_a = 0.241\\,\\Omega$, calcula $E_a = 230 - 37.5(0.241) = 220.96\\text{ V}$, convierte $n = 1180\\text{ rpm}$ a rad/s ($\\omega_m = 123.57\\text{ rad/s}$) y aplica $T_{em} = E_a I_a / \\omega_m$.',
+        derivationHtml: `
+          <p><strong>1. Resistencia total de armadura:</strong> $R_a = 0.2 + 0.041 = 0.241\\,\\Omega$.</p>
+          <p><strong>2. FEM inducida a plena carga:</strong> $E_a = 230 - 37.5(0.241) = 220.9625\\text{ V}$.</p>
+          <p><strong>3. Velocidad angular y potencia electromagnética:</strong></p>
+          $$\\omega_m = 1180\\cdot\\frac{\\pi}{30} = 123.569\\text{ rad/s}, \\qquad P_{em} = 220.9625 \\times 37.5 = 8286.09\\text{ W}$$
+          <p><strong>4. Par electromagnético:</strong> $T_{em} = \\dfrac{8286.09}{123.569} = 67.06\\text{ N}\\cdot\\text{m}$.</p>
+        `
+      },
+      2: {
+        color: 'orange',
+        stageTag: 'Inciso (b)',
+        shortTitle: 'Reacción del inducido [A-v/polo]',
+        circuitBadge: 'Paso 2 · Balance de FMM y AR',
+        theoryTitle: 'Curva de Magnetización a 1200 RPM y Efecto Desmagnetizante de la AR',
+        theoryHtml: `
+          <p>Como en vacío $I_a \\approx 0 \\implies E_{a0} \\approx V_t = 230\\text{ V}$, cada par $(I_f, n_0)$ de la tabla revela el flujo del motor porque $K_a\\Phi = E_a/\\omega_m$. Para construir la <strong>curva de magnetización</strong> a una velocidad fija de referencia ($n_{\\text{ref}} = 1200\\text{ rpm}$), escalamos cada tensión: $E_{a@1200} = 230\\cdot\\frac{1200}{n_0}$.</p>
+          <p>Al cargar el motor ($I_a = 37.5\\text{ A}$), la FMM transversal de armadura satura la punta polar y <strong>reduce el flujo neto</strong> (efecto desmagnetizante de la Reacción de Armadura). Por eso la máquina opera con un flujo efectivo correspondiente a $I_{f,\\text{ef}} < I_f$, haciendo girar el motor más rápido ($1180\\text{ rpm}$) que los $1153\\text{ rpm}$ que tendría sin reacción de armadura.</p>
+        `,
+        formulasHtml: `
+          $$E_{a@1200}(I_f) = V_t\\frac{1200}{n_0}, \\qquad E_{a@1200,\\text{pc}} = E_a\\frac{1200}{n_{\\text{pc}}}$$
+          $$\\Delta I_{f,\\text{AR}} = I_f - I_{f,\\text{ef}}, \\qquad F_{\\text{AR}} = N_f \\cdot \\Delta I_{f,\\text{AR}}$$
+        `,
+        inputs: [
+          { label: 'Ea@1200 a plena carga [V]', placeholder: 'Ej: 224.71', ans: 224.71, tol: 0.25 },
+          { label: 'Reacción de armadura FAR [A-v/polo]', placeholder: 'Ej: 6.42', ans: 6.42, tol: 0.7 }
+        ],
+        hint: 'Escala $E_{a@1200,\\text{pc}} = 220.9625 \\times (1200/1180) = 224.71\\text{ V}$. Interpola en la tabla entre $0.725\\text{ A}$ ($222.58\\text{ V}$) y $0.770\\text{ A}$ ($230.00\\text{ V}$) para hallar $I_{f,\\text{ef}} = 0.7379\\text{ A}$, resta de $0.770\\text{ A}$ y multiplica por $N_f = 200$.',
+        derivationHtml: `
+          <p><strong>1. Tensión a plena carga referida a 1200 rpm:</strong></p>
+          $$E_{a@1200,\\text{pc}} = 220.9625 \\cdot \\frac{1200}{1180} = 224.71\\text{ V}$$
+          <p><strong>2. Interpolación lineal entre $0.725\\text{ A}$ ($222.58\\text{ V}$) y $0.770\\text{ A}$ ($230.00\\text{ V}$):</strong></p>
+          $$I_{f,\\text{ef}} = 0.725 + \\frac{224.71 - 222.58}{230.00 - 222.58}(0.045) = 0.7379\\text{ A}$$
+          <p><strong>3. Reacción de armadura:</strong></p>
+          $$\\Delta I_{f,\\text{AR}} = 0.770 - 0.7379 = 0.0321\\text{ A} \\implies F_{\\text{AR}} = 200 \\times 0.0321 = 6.42\\text{ A-v/polo}$$
+        `
+      },
+      3: {
+        color: 'emerald',
+        stageTag: 'Inciso (c)',
+        shortTitle: 'Par de arranque a 75 A (Exc. máx.)',
+        circuitBadge: 'Paso 3 · Arranque (n=0, Ia=75 A)',
+        theoryTitle: 'Arranque con Corriente Limitada (75 A) y Excitación Máxima',
+        theoryHtml: `
+          <p>En el instante de partida ($n = 0 \\implies E_a = 0$), se debe insertar un reóstato de arranque en serie con la armadura ($R_{\\text{arr}} \\approx 2.83\\,\\Omega$) para limitar $I_a$ a $75\\text{ A}$ (sin él circularían $230/0.241 = 954\\text{ A}$).</p>
+          <p>Para maximizar el par de arranque ($T = K_a\\Phi\\cdot I_a$), el reóstato de campo se lleva a $0\\,\\Omega$, obteniendo $I_{f,\\max} = V_t/R_{f,\\text{sh}} = 230/235 = 0.979\\text{ A}$. Como $I_{a,\\text{arr}} = 75\\text{ A}$ es el <strong>doble</strong> de la corriente nominal ($37.5\\text{ A}$), bajo relación lineal la reacción de armadura se duplica ($\\Delta I_{f,\\text{AR,arr}} = 2\\times 0.0321 = 0.0642\\text{ A}$), lo que lleva a $I_{f,\\text{ef,arr}} = 0.915\\text{ A}$ <strong>dentro de la tabla</strong> sin necesidad de extrapolar.</p>
+        `,
+        formulasHtml: `
+          $$I_{f,\\max} = \\frac{V_t}{R_{f,\\text{sh}}}, \\qquad I_{f,\\text{ef,arr}} = I_{f,\\max} - \\Delta I_{f,\\text{AR,pc}}\\frac{I_{a,\\text{arr}}}{I_{a,\\text{pc}}}$$
+          $$K_a\\Phi_{\\text{arr}} = \\frac{E_{a@1200,\\text{arr}}}{\\omega_{1200}}, \\qquad T_{\\text{arr}} = K_a\\Phi_{\\text{arr}} \\cdot I_{a,\\text{arr}}$$
+        `,
+        inputs: [
+          { label: 'Corriente de campo efectiva al arranque If,ef,arr [A]', placeholder: 'Ej: 0.915', ans: 0.915, tol: 0.015 },
+          { label: 'Par de arranque Tarr [N·m]', placeholder: 'Ej: 148.05', ans: 148.05, tol: 1.5 }
+        ],
+        hint: 'Calcula $I_{f,\\max} = 230/235 = 0.9787\\text{ A}$, resta $2 \\times 0.0321 = 0.0642\\text{ A}$ para obtener $0.9145\\text{ A}$. Interpola $E_{a@1200}$ entre $0.88\\text{ A}$ y $0.932\\text{ A}$ ($248.07\\text{ V}$), divide por $\\omega_{1200} = 125.664$ y multiplica por $75\\text{ A}$.',
+        derivationHtml: `
+          <p><strong>1. Corriente de campo máxima y efectiva al arranque:</strong></p>
+          $$I_{f,\\max} = \\frac{230}{235} = 0.9787\\text{ A}, \\qquad \\Delta I_{f,\\text{AR,arr}} = 0.0321 \\times \\frac{75}{37.5} = 0.0642\\text{ A}$$
+          $$I_{f,\\text{ef,arr}} = 0.9787 - 0.0642 = 0.9145\\text{ A}$$
+          <p><strong>2. Flujo y par de arranque (interpolando entre $0.88\\text{ A}$ y $0.932\\text{ A}$):</strong></p>
+          $$E_{a@1200,\\text{arr}} = 244.25 + \\frac{0.9145 - 0.880}{0.932 - 0.880}(250.00 - 244.25) = 248.07\\text{ V}$$
+          $$K_a\\Phi_{\\text{arr}} = \\frac{248.07}{125.664} = 1.974\\text{ N}\\cdot\\text{m/A} \\implies T_{\\text{arr}} = 1.974 \\times 75 = 148.05\\text{ N}\\cdot\\text{m}$$
+        `
+      },
+      4: {
+        color: 'purple',
+        stageTag: 'Inciso (d)',
+        shortTitle: 'Diseño del devanado serie (1100 rpm)',
+        circuitBadge: 'Paso 4 · Compuesto Acumulativo',
+        theoryTitle: 'Diseño del Devanado Serie Acumulativo para 1100 RPM a Plena Carga',
+        theoryHtml: `
+          <p>Para mantener $1200\\text{ rpm}$ en vacío ($I_a \\approx 0$) se deja fija la excitación shunt en $I_f = 0.77\\text{ A}$ (en vacío el devanado serie no aporta flujo). Para que a plena carga ($37.5\\text{ A}$) la velocidad caiga a $1100\\text{ rpm}$, debemos <strong>aumentar el flujo neto</strong> agregando un devanado serie en conexión <strong>compuesta acumulativa</strong>, cuya FMM suma a la del campo shunt y compensa además la reacción de armadura.</p>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+            <strong>Nota Práctica de Ingeniería (sobre $N_f = 200$):</strong> Con los $200\\text{ esp/polo}$ del enunciado del listado resulta $N_s = 0.623\\text{ esp/polo}$. Físicamente esto se construye con <strong>1 espira por polo + una resistencia derivadora (<em>diverter</em>) en paralelo</strong> que desvía el $37.7\\%$ de $I_a$. <em>(En la versión del texto clásico con $2000\\text{ esp/polo}$ escala a $6.23\\text{ esp/polo}$.)</em>
+          </div>
+        `,
+        formulasHtml: `
+          $$E_{a@1200,\\text{req}} = E_a\\frac{1200}{1100}, \\qquad F_{\\text{ef,req}} = N_f I_f + N_s I_a - F_{\\text{AR,pc}}$$
+          $$N_s = \\frac{N_f(I_{f,\\text{ef,req}} - I_f) + F_{\\text{AR,pc}}}{I_a}$$
+        `,
+        inputs: [
+          { label: 'Corriente efectiva requerida If,ef,req [A]', placeholder: 'Ej: 0.855', ans: 0.855, tol: 0.01 },
+          { label: 'Espiras serie por polo Ns [esp/polo]', placeholder: 'Ej: 0.623', ans: 0.623, tol: 0.04 }
+        ],
+        hint: 'Calcula $E_{a@1200,\\text{req}} = 220.9625 \\times (1200/1100) = 241.05\\text{ V}$. Interpola entre $0.83\\text{ A}$ ($237.93\\text{ V}$) y $0.88\\text{ A}$ ($244.25\\text{ V}$) para obtener $I_{f,\\text{ef,req}} = 0.8547\\text{ A}$, y despeja $N_s$.',
+        derivationHtml: `
+          <p><strong>1. Tensión requerida a 1200 rpm (despreciando $R_{\\text{serie}}$):</strong></p>
+          $$E_{a@1200,\\text{req}} = 220.9625 \\cdot \\frac{1200}{1100} = 241.05\\text{ V}$$
+          <p><strong>2. Interpolación entre $0.83\\text{ A}$ ($237.93\\text{ V}$) y $0.88\\text{ A}$ ($244.25\\text{ V}$):</strong></p>
+          $$I_{f,\\text{ef,req}} = 0.830 + \\frac{241.05 - 237.93}{244.25 - 237.93}(0.050) = 0.8547\\text{ A}$$
+          <p><strong>3. FMM serie y número de espiras por polo:</strong></p>
+          $$F_{\\text{serie}} = 200(0.8547 - 0.770) + 6.42 = 16.94 + 6.42 = 23.36\\text{ A-v/polo}$$
+          $$N_s = \\frac{23.36}{37.5} = 0.623\\text{ esp/polo} \\quad (\\text{1 espira/polo con derivador})$$
+        `
+      }
+    };
+
+    const STEP_THEMES = {
+      blue: {
+        btnActive: 'text-left p-3.5 rounded-xl border-2 border-blue-600 bg-blue-50/90 shadow-sm transition-smooth flex flex-col justify-between',
+        btnInactive: 'text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-blue-400 bg-white transition-smooth flex flex-col justify-between',
+        badge: 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800',
+        theoryCard: 'bg-white rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-blue-600 p-5 space-y-3',
+        theoryIcon: 'w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-extrabold text-sm',
+        theoryKicker: 'text-[11px] font-extrabold uppercase tracking-wider text-blue-700',
+        formulaCard: 'rounded-2xl shadow-sm border-2 border-blue-200 bg-blue-50/50 p-5 space-y-3',
+        formulaLabel: 'text-xs font-extrabold uppercase tracking-wider text-blue-800',
+        formulaTag: 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white border border-blue-200 text-blue-800',
+        iconChar: '⚡'
+      },
+      orange: {
+        btnActive: 'text-left p-3.5 rounded-xl border-2 border-orange-500 bg-orange-50/90 shadow-sm transition-smooth flex flex-col justify-between',
+        btnInactive: 'text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-orange-400 bg-white transition-smooth flex flex-col justify-between',
+        badge: 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-orange-100 text-orange-800',
+        theoryCard: 'bg-white rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-orange-500 p-5 space-y-3',
+        theoryIcon: 'w-8 h-8 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center font-extrabold text-sm',
+        theoryKicker: 'text-[11px] font-extrabold uppercase tracking-wider text-orange-700',
+        formulaCard: 'rounded-2xl shadow-sm border-2 border-orange-200 bg-orange-50/50 p-5 space-y-3',
+        formulaLabel: 'text-xs font-extrabold uppercase tracking-wider text-orange-800',
+        formulaTag: 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white border border-orange-200 text-orange-800',
+        iconChar: '🧲'
+      },
+      emerald: {
+        btnActive: 'text-left p-3.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/90 shadow-sm transition-smooth flex flex-col justify-between',
+        btnInactive: 'text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-emerald-400 bg-white transition-smooth flex flex-col justify-between',
+        badge: 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800',
+        theoryCard: 'bg-white rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-emerald-600 p-5 space-y-3',
+        theoryIcon: 'w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-sm',
+        theoryKicker: 'text-[11px] font-extrabold uppercase tracking-wider text-emerald-700',
+        formulaCard: 'rounded-2xl shadow-sm border-2 border-emerald-200 bg-emerald-50/50 p-5 space-y-3',
+        formulaLabel: 'text-xs font-extrabold uppercase tracking-wider text-emerald-800',
+        formulaTag: 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white border border-emerald-200 text-emerald-800',
+        iconChar: '🚀'
+      },
+      purple: {
+        btnActive: 'text-left p-3.5 rounded-xl border-2 border-purple-600 bg-purple-50/90 shadow-sm transition-smooth flex flex-col justify-between',
+        btnInactive: 'text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-purple-400 bg-white transition-smooth flex flex-col justify-between',
+        badge: 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-800',
+        theoryCard: 'bg-white rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-purple-600 p-5 space-y-3',
+        theoryIcon: 'w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-extrabold text-sm',
+        theoryKicker: 'text-[11px] font-extrabold uppercase tracking-wider text-purple-700',
+        formulaCard: 'rounded-2xl shadow-sm border-2 border-purple-200 bg-purple-50/50 p-5 space-y-3',
+        formulaLabel: 'text-xs font-extrabold uppercase tracking-wider text-purple-800',
+        formulaTag: 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white border border-purple-200 text-purple-800',
+        iconChar: '🔧'
+      }
+    };
+
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    const appState = {
+      step: 1,
+      rotorDeg: 0,
+      magAnimProgress: 0, // 0..1 para animación progresiva de la curva
+      modalMode: null,    // 'circuit' | 'mag' | null
+      sim: {
+        Ia: 37.5,
+        Rreost: 63.7,
+        arOn: true,
+        seriesOn: false
+      },
+      verified: { 1: false, 2: false, 3: false, 4: false },
+      savedInputs: { 1: [], 2: [], 3: [], 4: [] }
+    };
+
+    // =========================================================================
+    // UTILIDADES: KATEX, PARSER, AUTOEVALUACIÓN Y NAVEGACIÓN
+    // =========================================================================
+    function renderMathInTarget(target) {
+      if (window.renderMathInElement && target) {
+        renderMathInElement(target, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function parseMathInput(raw) {
+      if (!raw || typeof raw !== 'string') return NaN;
+      const cleaned = raw.trim().replace(/,/g, '.').replace(/[\s]/g, '').replace(/(v|a|nm|n·m|a-v\/polo|esp\/polo)$/i, '');
+      if (/^[+-]?\d+(\.\d+)?\/[+-]?\d+(\.\d+)?$/.test(cleaned)) {
+        const [n, d] = cleaned.split('/').map(parseFloat);
+        return d === 0 ? NaN : n / d;
+      }
+      if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(cleaned)) {
+        return parseFloat(cleaned);
+      }
+      return NaN;
+    }
+
+    function saveCurrentInputs() {
+      const defs = STEPS_DATA[appState.step].inputs;
+      const vals = [];
+      for (let i = 0; i < defs.length; i++) {
+        const el = document.getElementById(`quiz-input-${i}`);
+        vals.push(el ? el.value : '');
+      }
+      appState.savedInputs[appState.step] = vals;
+    }
+
+    function updateProgressUI() {
+      const done = Object.values(appState.verified).filter(Boolean).length;
+      document.getElementById('progress-text').textContent = `${done} / 4 pasos verificados`;
+      document.getElementById('progress-bar').style.width = `${(done / 4) * 100}%`;
+    }
+
+    function selectStep(step) {
+      saveCurrentInputs();
+      appState.step = Math.max(1, Math.min(4, step));
+      appState.magAnimProgress = 0;
+
+      // Sincronizar simulador con el escenario del paso
+      if (appState.step === 1 || appState.step === 2) {
+        applySimPreset(37.5, 63.7, true, false, true);
+      } else if (appState.step === 3) {
+        applySimPreset(75, 0, true, false, true);
+      } else if (appState.step === 4) {
+        applySimPreset(37.5, 63.7, true, true, true);
+      }
+      updateUI();
+    }
+
+    function changeStep(delta) {
+      selectStep(appState.step + delta);
+    }
+
+    function toggleHint() {
+      const box = document.getElementById('quiz-hint');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) renderMathInTarget(box);
+    }
+
+    function verifyCurrentStep() {
+      saveCurrentInputs();
+      const s = appState.step;
+      const defs = STEPS_DATA[s].inputs;
+      const feedback = document.getElementById('quiz-feedback');
+      feedback.className = 'p-3.5 rounded-xl text-xs font-semibold leading-relaxed border';
+
+      let allValid = true;
+      const results = defs.map((def, idx) => {
+        const v = parseMathInput(document.getElementById(`quiz-input-${idx}`).value);
+        if (isNaN(v)) {
+          allValid = false;
+          return false;
+        }
+        return Math.abs(v - def.ans) <= def.tol;
+      });
+
+      if (!allValid) {
+        feedback.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+        feedback.innerHTML = 'Ingresa valores numéricos válidos en ambas cajas antes de verificar.';
+        return;
+      }
+
+      const allOk = results.every(Boolean);
+      appState.verified[s] = allOk;
+
+      const badge = document.getElementById('quiz-status-badge');
+      const stepCheck = document.getElementById(`step-check-${s}`);
+
+      if (allOk) {
+        feedback.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+        feedback.innerHTML = `¡Excelente! Paso ${s} verificado correctamente. Puedes revisar el desarrollo completo o avanzar al siguiente paso.`;
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 shrink-0';
+        badge.textContent = '✓ Correcto';
+        stepCheck.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        stepCheck.textContent = '✓ Listo';
+      } else {
+        feedback.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+        const detail = results.map((ok, i) => `Caja ${i + 1}: ${ok ? '✓' : '✕'}`).join(' · ');
+        feedback.innerHTML = `Revisa tus respuestas (${detail}). Usa el botón <strong>Pista</strong> si necesitas ayuda.`;
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 shrink-0';
+        badge.textContent = '✕ Revisar';
+        stepCheck.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800';
+        stepCheck.textContent = 'Revisar';
+      }
+
+      updateProgressUI();
+      renderMathInTarget(feedback);
+    }
+
+    function resetAllQuiz() {
+      for (let s = 1; s <= 4; s++) {
+        appState.verified[s] = false;
+        appState.savedInputs[s] = [];
+      }
+      document.getElementById('quiz-hint').classList.add('hidden');
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      updateUI();
+    }
+
+    function updateUI() {
+      const s = appState.step;
+      const data = STEPS_DATA[s];
+      const theme = STEP_THEMES[data.color];
+
+      // Mostrar fila Ea@1200 en la tabla desde Paso 2+
+      const rowEa = document.getElementById('row-ea1200');
+      if (s >= 2) rowEa.classList.remove('hidden');
+      else rowEa.classList.add('hidden');
+
+      // Botones de los 4 pasos
+      for (let i = 1; i <= 4; i++) {
+        const th = STEP_THEMES[STEPS_DATA[i].color];
+        document.getElementById(`step-btn-${i}`).className = (i === s) ? th.btnActive : th.btnInactive;
+        const chk = document.getElementById(`step-check-${i}`);
+        if (appState.verified[i]) {
+          chk.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          chk.textContent = '✓ Listo';
+        } else {
+          chk.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-600';
+          chk.textContent = 'Pendiente';
+        }
+      }
+
+      const activeBadge = document.getElementById('badge-active-step');
+      activeBadge.className = theme.badge;
+      activeBadge.textContent = `Paso ${s} activo · ${data.shortTitle}`;
+
+      // 1. Teoría
+      document.getElementById('theory-card').className = theme.theoryCard;
+      const tIcon = document.getElementById('theory-icon');
+      tIcon.className = theme.theoryIcon;
+      tIcon.textContent = theme.iconChar;
+      document.getElementById('theory-kicker').className = theme.theoryKicker;
+      document.getElementById('theory-title').textContent = data.theoryTitle;
+      document.getElementById('theory-body').innerHTML = data.theoryHtml;
+
+      // 2. Fórmulas
+      document.getElementById('formula-card').className = theme.formulaCard;
+      document.getElementById('formula-label').className = theme.formulaLabel;
+      const stageTag = document.getElementById('formula-stage-tag');
+      stageTag.className = theme.formulaTag;
+      stageTag.textContent = data.stageTag;
+      document.getElementById('formula-body').innerHTML = data.formulasHtml;
+
+      // 3. Autoevaluación
+      document.getElementById('quiz-title').textContent = `Verifica tus resultados — Paso ${s} (${data.stageTag})`;
+      const grid = document.getElementById('quiz-inputs-grid');
+      grid.innerHTML = data.inputs.map((inp, idx) => {
+        const saved = (appState.savedInputs[s] && appState.savedInputs[s][idx]) ? appState.savedInputs[s][idx] : '';
+        return `
+          <div>
+            <label for="quiz-input-${idx}" class="block text-xs font-bold text-slate-700 mb-1.5">${inp.label}</label>
+            <input id="quiz-input-${idx}" type="text" autocomplete="off" value="${saved}" placeholder="${inp.placeholder}"
+              onkeydown="if(event.key==='Enter') verifyCurrentStep()"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono-code focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white transition" />
+          </div>
+        `;
+      }).join('');
+
+      const hintBox = document.getElementById('quiz-hint');
+      hintBox.innerHTML = `<strong>Pista:</strong> ${data.hint}`;
+      hintBox.classList.add('hidden');
+
+      const feedback = document.getElementById('quiz-feedback');
+      const statusBadge = document.getElementById('quiz-status-badge');
+      if (appState.verified[s]) {
+        statusBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 shrink-0';
+        statusBadge.textContent = '✓ Correcto';
+        feedback.className = 'p-3.5 rounded-xl text-xs font-semibold leading-relaxed border bg-emerald-50 border-emerald-200 text-emerald-900';
+        feedback.innerHTML = `Paso ${s} verificado correctamente.`;
+      } else {
+        statusBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 shrink-0';
+        statusBadge.textContent = 'Pendiente';
+        feedback.classList.add('hidden');
+      }
+
+      // 4. Acordeón
+      document.getElementById('derivation-details').open = false;
+      document.getElementById('derivation-summary-text').textContent = `Ver desarrollo numérico completo del Paso ${s}`;
+      document.getElementById('derivation-body').innerHTML = data.derivationHtml;
+
+      // Botones Anterior / Siguiente
+      document.getElementById('btn-prev-step').disabled = (s === 1);
+      document.getElementById('btn-next-step').disabled = (s === 4);
+
+      document.getElementById('circuit-step-badge').textContent = data.circuitBadge;
+
+      updateProgressUI();
+      renderCircuitSVG();
+      renderMathInTarget(document.body);
+    }
+
+    // =========================================================================
+    // MÓDULO 1: CIRCUITO EQUIVALENTE ANIMADO PROGRESIVO (SVG)
+    // =========================================================================
+    function drawSvgPill(x, y, text, color) {
+      const w = Math.max(48, text.length * 6.2 + 14);
+      const h = 20;
+      return `
+        <g>
+          <rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="6" fill="#ffffff" fill-opacity="0.96" stroke="${color}" stroke-width="1.35" />
+          <text x="${x}" y="${y + 3.6}" text-anchor="middle" font-size="10.2" font-weight="800" font-family="JetBrains Mono, monospace" fill="${color}">${text}</text>
+        </g>
+      `;
+    }
+
+    function renderCircuitSVG() {
+      const s = appState.step;
+      const isStart = (s === 3);
+      const isComp = (s === 4);
+      const cNew = 'reveal-new';
+
+      const IfText = isStart ? 'If,max = 0.979 A' : 'If = 0.770 A';
+      const IaText = isStart ? 'Ia,arr = 75.0 A' : 'Ia = 37.5 A';
+      const EaText = isStart ? '0.0 V' : '220.96 V';
+      const rpmText = isStart ? 'n = 0 RPM (Arranque)' : (isComp ? 'n = 1100 RPM' : 'n = 1180 RPM');
+      const torqText = isStart ? 'Tarr = 148.05 N·m' : (isComp ? 'Tem = 71.93 N·m' : 'Tem = 67.06 N·m');
+
+      let svg = `
+        <defs>
+          <marker id="arr-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4f46e5" />
+          </marker>
+          <marker id="arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669" />
+          </marker>
+          <pattern id="sh-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.7" />
+          </pattern>
+        </defs>
+        <rect width="660" height="320" fill="url(#sh-grid)" />
+
+        <!-- Barra superior de alimentación Vt = 230 V -->
+        <polyline points="55,120 55,56 490,56 490,94" fill="none" stroke="#1e293b" stroke-width="2.3" />
+        <polyline points="55,180 55,268 490,268 490,234" fill="none" stroke="#1e293b" stroke-width="2.3" />
+
+        <!-- Flujo animado de corriente principal -->
+        <polyline points="55,120 55,56 490,56 490,94" fill="none" stroke="${isStart ? '#ea580c' : '#2563eb'}" stroke-width="3.2" stroke-dasharray="7 7" class="animate-flow" opacity="0.75" />
+        <polyline points="490,234 490,268 55,268 55,180" fill="none" stroke="${isStart ? '#ea580c' : '#2563eb'}" stroke-width="3.2" stroke-dasharray="7 7" class="animate-flow" opacity="0.75" />
+
+        <!-- Fuente Vt = 230 V -->
+        <circle cx="55" cy="150" r="26" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" />
+        <text x="55" y="145" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">Vt</text>
+        <text x="55" y="160" text-anchor="middle" font-size="10" font-weight="800" font-family="JetBrains Mono" fill="#2563eb">230 V</text>
+        <text x="33" y="122" font-size="12" font-weight="800" fill="#dc2626">+</text>
+        <text x="34" y="186" font-size="13" font-weight="800" fill="#334155">−</text>
+
+        <!-- ===== RAMA DE CAMPO SHUNT (EN PARALELO) ===== -->
+        <line x1="175" y1="56" x2="175" y2="92" stroke="#1e293b" stroke-width="2.2" />
+        <line x1="175" y1="226" x2="175" y2="268" stroke="#1e293b" stroke-width="2.2" />
+        <line x1="175" y1="56" x2="175" y2="268" stroke="#4f46e5" stroke-width="2.6" stroke-dasharray="6 6" class="animate-flow" opacity="0.65" />
+        <circle cx="175" cy="56" r="4" fill="#0f172a" />
+        <circle cx="175" cy="268" r="4" fill="#0f172a" />
+
+        <!-- Reóstato de campo -->
+        <rect x="155" y="92" width="40" height="44" rx="6" fill="${isStart ? '#f1f5f9' : '#eef2ff'}" stroke="${isStart ? '#94a3b8' : '#4f46e5'}" stroke-width="2" />
+        <text x="175" y="111" text-anchor="middle" font-size="9" font-weight="800" fill="${isStart ? '#64748b' : '#312e81'}">Rreost</text>
+        <text x="175" y="125" text-anchor="middle" font-size="9" font-weight="800" font-family="JetBrains Mono" fill="${isStart ? '#dc2626' : '#4338ca'}">${isStart ? '0 Ω' : '63.7Ω'}</text>
+        ${isStart ? `<line x1="152" y1="92" x2="198" y2="136" stroke="#dc2626" stroke-width="2.2" />` : ''}
+
+        <!-- Bobina Shunt (235 Ω, 200 esp) -->
+        <line x1="175" y1="136" x2="175" y2="152" stroke="#1e293b" stroke-width="2" />
+        <path d="M 175,152 C 188,152 188,166 175,166 C 188,166 188,180 175,180 C 188,180 188,194 175,194 C 188,194 188,208 175,208 C 188,208 188,222 175,222 L 175,226"
+          fill="none" stroke="#4f46e5" stroke-width="2.5" />
+        ${isComp ? `<circle cx="164" cy="158" r="3.5" fill="#059669" />` : ''}
+        ${drawSvgPill(175, 294, `${IfText} · Rf=235Ω`, '#4338ca')}
+
+        <!-- ===== ELEMENTOS EN SERIE CON LA ARMADURA (RAMA SUPERIOR) ===== -->
+        <!-- Paso 3: Reóstato de arranque Rarr = 2.83 Ω -->
+        ${isStart ? `
+          <g class="${cNew}">
+            <rect x="218" y="38" width="90" height="36" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2.2" />
+            <text x="263" y="53" text-anchor="middle" font-size="9.5" font-weight="800" fill="#9a3412">Rarranque</text>
+            <text x="263" y="67" text-anchor="middle" font-size="9.5" font-weight="800" font-family="JetBrains Mono" fill="#ea580c">2.83 Ω</text>
+          </g>
+        ` : ''}
+
+        <!-- Paso 4: Devanado Serie Acumulativo Ns = 0.623 esp/polo -->
+        ${isComp ? `
+          <g class="${cNew}">
+            <rect x="215" y="36" width="102" height="40" rx="8" fill="#dcfce7" stroke="#059669" stroke-width="2.2" />
+            <circle cx="225" cy="46" r="3.5" fill="#059669" />
+            <text x="268" y="53" text-anchor="middle" font-size="9.5" font-weight="800" fill="#065f46">Campo Serie</text>
+            <text x="268" y="67" text-anchor="middle" font-size="9.2" font-weight="800" font-family="JetBrains Mono" fill="#047857">Ns=0.623 (+)</text>
+          </g>
+        ` : ''}
+
+        <!-- Resistencia de armadura + conmutación (0.241 Ω) -->
+        <rect x="342" y="38" width="112" height="36" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="2" />
+        <text x="398" y="53" text-anchor="middle" font-size="9" font-weight="800" fill="#9f1239">Rind + Rconm</text>
+        <text x="398" y="67" text-anchor="middle" font-size="9.5" font-weight="800" font-family="JetBrains Mono" fill="#be123c">0.241 Ω</text>
+
+        <!-- Cápsula Ia -->
+        ${drawSvgPill(398, 294, IaText, isStart ? '#ea580c' : '#2563eb')}
+
+        <!-- ===== BLOQUE DE BALANCE DE FMM (PASO 2+) ===== -->
+        ${s >= 2 ? `
+          <g class="${cNew}">
+            <rect x="218" y="114" width="212" height="114" rx="12" fill="#ffffff" stroke="${isComp ? '#059669' : '#f97316'}" stroke-width="1.8" stroke-dasharray="5 3" />
+            <text x="324" y="132" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155">BALANCE MAGNÉTICO (FMM / POLO)</text>
+            <text x="232" y="152" font-size="10" font-weight="700" font-family="JetBrains Mono" fill="#4338ca">+ Fshunt: ${isStart ? '195.74' : '154.00'} A-v</text>
+            ${isComp ? `<text x="232" y="170" font-size="10" font-weight="800" font-family="JetBrains Mono" fill="#059669">+ Fserie:  +23.36 A-v</text>` : ''}
+            <text x="232" y="${isComp ? 188 : 172}" font-size="10" font-weight="800" font-family="JetBrains Mono" fill="#e11d48">− FAR:    ${isStart ? '-12.84' : '-6.42'} A-v</text>
+            <line x1="230" y1="${isComp ? 198 : 184}" x2="418" y2="${isComp ? 198 : 184}" stroke="#cbd5e1" stroke-width="1.2" />
+            <text x="232" y="${isComp ? 216 : 204}" font-size="10.5" font-weight="800" font-family="JetBrains Mono" fill="#0f172a">= Fneta:  ${isStart ? '182.90' : (isComp ? '170.94' : '147.58')} A-v</text>
+          </g>
+        ` : ''}
+
+        <!-- ===== INDUCIDO / ROTOR Y EJE ===== -->
+        <rect x="482" y="122" width="16" height="8" rx="2" fill="#334155" />
+        <rect x="482" y="198" width="16" height="8" rx="2" fill="#334155" />
+        <circle cx="490" cy="164" r="34" fill="#ffffff" stroke="#0f172a" stroke-width="2.6" />
+        <g id="shunt-rotor-g" transform="translate(490, 164) rotate(${isStart ? 0 : appState.rotorDeg})">
+          <circle cx="0" cy="0" r="24" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6 4" />
+          <line x1="-24" y1="0" x2="24" y2="0" stroke="#94a3b8" stroke-width="1.2" />
+          <line x1="0" y1="-24" x2="0" y2="24" stroke="#94a3b8" stroke-width="1.2" />
+        </g>
+        <text x="490" y="161" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">Ea</text>
+        <text x="490" y="175" text-anchor="middle" font-size="9.2" font-weight="800" font-family="JetBrains Mono" fill="${isStart ? '#dc2626' : '#059669'}">${EaText}</text>
+
+        <!-- Eje y placa de salida -->
+        <line x1="524" y1="164" x2="562" y2="164" stroke="#475569" stroke-width="6" stroke-linecap="round" />
+        <rect x="556" y="124" width="94" height="80" rx="10" fill="${isStart ? '#fff7ed' : '#ecfdf5'}" stroke="${isStart ? '#ea580c' : '#059669'}" stroke-width="2" />
+        <text x="603" y="144" text-anchor="middle" font-size="9" font-weight="800" fill="${isStart ? '#9a3412' : '#065f46'}">EJE ROTOR</text>
+        <text x="603" y="164" text-anchor="middle" font-size="9.5" font-weight="800" font-family="JetBrains Mono" fill="#0f172a">${isStart ? '0 RPM' : (isComp ? '1100 RPM' : '1180 RPM')}</text>
+        <text x="603" y="185" text-anchor="middle" font-size="9.5" font-weight="800" font-family="JetBrains Mono" fill="${isStart ? '#ea580c' : '#059669'}">${isStart ? '148.1 N·m' : (isComp ? '71.9 N·m' : '67.1 N·m')}</text>
+      `;
+
+      document.getElementById('circuit-svg').innerHTML = svg;
+      const mSvg = document.getElementById('modal-circuit-svg');
+      if (mSvg) mSvg.innerHTML = svg;
+    }
+
+    function replayCircuitAnim() {
+      document.getElementById('circuit-svg').innerHTML = '';
+      requestAnimationFrame(() => renderCircuitSVG());
+    }
+
+    // =========================================================================
+    // MÓDULO 2: CURVA DE MAGNETIZACIÓN PROGRESIVA (CANVAS HiDPI)
+    // =========================================================================
+    function setupHiDPI(canvas) {
+      if (!canvas) return null;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return null;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, W: rect.width, H: rect.height };
+    }
+
+    function drawCanvasPill(ctx, cx, cy, text, color, W, H) {
+      ctx.font = '800 9.8px JetBrains Mono, monospace';
+      const tw = ctx.measureText(text).width;
+      const pw = tw + 12;
+      const ph = 18;
+      const x = Math.max(pw / 2 + 4, Math.min(W - pw / 2 - 4, cx));
+      const y = Math.max(ph / 2 + 4, Math.min(H - ph / 2 - 4, cy));
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.roundRect(x - pw / 2, y - ph / 2, pw, ph, 5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y + 0.5);
+      ctx.restore();
+    }
+
+    function drawMagCurveOnCanvas(canvas) {
+      const res = setupHiDPI(canvas);
+      if (!res) return;
+      const { ctx, W, H } = res;
+      ctx.clearRect(0, 0, W, H);
+
+      const pad = { top: 20, right: 20, bottom: 32, left: 46 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const xMin = 0.70, xMax = 1.00;
+      const yMin = 218, yMax = 256;
+
+      const mapX = v => pad.left + ((v - xMin) / (xMax - xMin)) * plotW;
+      const mapY = v => pad.top + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+      // Grilla
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 9.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      [220, 230, 240, 250].forEach(v => {
+        const py = mapY(v);
+        ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + plotW, py); ctx.stroke();
+        ctx.fillText(`${v}V`, pad.left - 5, py);
+      });
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      [0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.00].forEach(v => {
+        const px = mapX(v);
+        ctx.beginPath(); ctx.moveTo(px, pad.top); ctx.lineTo(px, pad.top + plotH); ctx.stroke();
+        ctx.fillText(v.toFixed(2), px, pad.top + plotH + 5);
+      });
+
+      // Curva de magnetización (tramo experimental)
+      ctx.strokeStyle = '#312e81';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      P8.magTable.forEach((pt, idx) => {
+        const px = mapX(pt.If), py = mapY(pt.Ea1200);
+        if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      // Puntos experimentales
+      P8.magTable.forEach(pt => {
+        const px = mapX(pt.If), py = mapY(pt.Ea1200);
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#312e81';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+
+      const s = appState.step;
+      const p = Math.min(1, appState.magAnimProgress);
+
+      // Paso 1: Destacar punto nominal de vacío (0.77 A, 230 V)
+      const xNom = mapX(0.77), yNom = mapY(230);
+      ctx.fillStyle = '#4f46e5';
+      ctx.beginPath(); ctx.arc(xNom, yNom, 5, 0, Math.PI * 2); ctx.fill();
+      if (s === 1) {
+        drawCanvasPill(ctx, xNom + 42, yNom - 18, 'Vacío: (0.77A, 230V)', '#4f46e5', W, H);
+      }
+
+      // Paso 2+: Lectura horizontal en 224.71 V -> If,ef = 0.7379 A + barra roja ΔIf,AR
+      if (s >= 2) {
+        const prog2 = (s === 2) ? p : 1;
+        const yPC = mapY(224.71);
+        const xEfPC = mapX(0.7379);
+        const xEndH = pad.left + (xEfPC - pad.left) * prog2;
+
+        ctx.save();
+        ctx.strokeStyle = '#ea580c';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, yPC);
+        ctx.lineTo(xEndH, yPC);
+        if (prog2 > 0.5) {
+          const tDown = (prog2 - 0.5) * 2;
+          ctx.moveTo(xEfPC, yPC);
+          ctx.lineTo(xEfPC, yPC + (pad.top + plotH - yPC) * tDown);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        if (prog2 > 0.75) {
+          // Barra roja ΔIf,AR entre 0.738 y 0.770
+          const yBar = pad.top + plotH - 12;
+          ctx.strokeStyle = '#e11d48';
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(xEfPC, yBar); ctx.lineTo(xNom, yBar); ctx.stroke();
+
+          ctx.fillStyle = '#ea580c';
+          ctx.beginPath(); ctx.arc(xEfPC, yPC, 4.5, 0, Math.PI * 2); ctx.fill();
+          if (s === 2) {
+            drawCanvasPill(ctx, xEfPC + 74, yBar - 16, 'ΔIf,AR = 0.032A (6.42 A-v)', '#e11d48', W, H);
+            drawCanvasPill(ctx, pad.left + 72, yPC - 14, 'Ea@1200 = 224.71V', '#ea580c', W, H);
+          }
+        }
+      }
+
+      // Paso 3: If,max = 0.979 A -> retroceso 2*ΔIf,AR -> If,ef,arr = 0.915 A -> 248.07 V
+      if (s === 3) {
+        const xMaxF = mapX(P8.IfMax);
+        const xArr = mapX(P8.IfEfArr);
+        const yArr = mapY(P8.Ea1200Arr);
+        const yBase = pad.top + plotH;
+
+        ctx.save();
+        ctx.strokeStyle = '#e11d48';
+        ctx.lineWidth = 3.2;
+        const xCur = xMaxF - (xMaxF - xArr) * Math.min(1, p * 1.4);
+        ctx.beginPath(); ctx.moveTo(xMaxF, yBase - 14); ctx.lineTo(xCur, yBase - 14); ctx.stroke();
+
+        if (p > 0.6) {
+          const tUp = (p - 0.6) / 0.4;
+          ctx.strokeStyle = '#059669';
+          ctx.lineWidth = 1.9;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(xArr, yBase);
+          ctx.lineTo(xArr, yBase - (yBase - yArr) * tUp);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        if (p > 0.85) {
+          ctx.fillStyle = '#059669';
+          ctx.beginPath(); ctx.arc(xArr, yArr, 5, 0, Math.PI * 2); ctx.fill();
+          drawCanvasPill(ctx, xArr - 68, yArr + 2, 'Arranque: 248.1V (148.1 N·m)', '#059669', W, H);
+          drawCanvasPill(ctx, xArr + 20, yBase - 32, '−2ΔIf,AR = −0.064A', '#e11d48', W, H);
+        }
+      }
+
+      // Paso 4: Horizontal en 241.05 V -> If,ef,req = 0.855 A + flecha verde +Fserie
+      if (s === 4) {
+        const yReq = mapY(P8.Ea1200Req);
+        const xReq = mapX(P8.IfEfReq);
+        const xEfPC = mapX(0.7379);
+        const yBase = pad.top + plotH;
+
+        ctx.save();
+        ctx.strokeStyle = '#7c3aed';
+        ctx.lineWidth = 1.9;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, yReq);
+        ctx.lineTo(pad.left + (xReq - pad.left) * p, yReq);
+        if (p > 0.5) {
+          const tDown = (p - 0.5) * 2;
+          ctx.moveTo(xReq, yReq);
+          ctx.lineTo(xReq, yReq + (yBase - yReq) * tDown);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        if (p > 0.8) {
+          // Flecha verde desde 0.738 hasta 0.855 (+Fserie = +23.36 A-v)
+          ctx.strokeStyle = '#059669';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.moveTo(xEfPC, yBase - 26); ctx.lineTo(xReq, yBase - 26); ctx.stroke();
+
+          ctx.fillStyle = '#7c3aed';
+          ctx.beginPath(); ctx.arc(xReq, yReq, 5, 0, Math.PI * 2); ctx.fill();
+          drawCanvasPill(ctx, xReq - 68, yReq - 16, '1100 rpm: 241.05V (0.855A)', '#7c3aed', W, H);
+          drawCanvasPill(ctx, (xEfPC + xReq) / 2 + 24, yBase - 44, '+Fserie = +23.36 A-v', '#059669', W, H);
+        }
+      }
+
+      // Marco y títulos de ejes
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(pad.left, pad.top, plotW, plotH);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '700 9.5px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Corriente de campo efectiva If [A]', pad.left + plotW / 2, H - 7);
+    }
+
+    function replayMagAnim() {
+      appState.magAnimProgress = 0;
+    }
+
+    // Tooltip interactivo al pasar el mouse sobre la curva de magnetización
+    function setupMagTooltip() {
+      const canvas = document.getElementById('canvas-mag');
+      const tip = document.getElementById('mag-tooltip');
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const padL = 46, padR = 20;
+        const plotW = rect.width - padL - padR;
+        if (mx < padL || mx > rect.width - padR) {
+          tip.classList.add('hidden');
+          return;
+        }
+        const If = 0.70 + ((mx - padL) / plotW) * 0.30;
+        const Ea = getEa1200(If);
+        const kPhi = Ea / P8.omega1200;
+        tip.innerHTML = `If = ${If.toFixed(3)} A<br>Ea@1200 = ${Ea.toFixed(2)} V<br>KaΦ = ${kPhi.toFixed(3)} N·m/A`;
+        tip.style.left = `${Math.min(rect.width - 145, mx + 12)}px`;
+        tip.style.top = `12px`;
+        tip.classList.remove('hidden');
+      });
+      canvas.addEventListener('mouseleave', () => tip.classList.add('hidden'));
+    }
+
+    // =========================================================================
+    // MÓDULO 3: SIMULADOR INTERACTIVO (FMM + CURVAS n vs Ia)
+    // =========================================================================
+    function calcSimPoint(Ia, Rreost, arOn, seriesOn) {
+      const If = P8.Vt / (P8.Rfsh + Rreost);
+      const Fsh = P8.Nf * If;
+      const Fser = seriesOn ? (P8.Ns * Ia) : 0;
+      const Far = arOn ? (P8.FAR_PC * (Ia / P8.IaPC)) : 0;
+      const Fnet = Math.max(40, Fsh + Fser - Far);
+      const IfEf = Fnet / P8.Nf;
+      const Ea1200 = getEa1200(IfEf);
+      const kPhi = Ea1200 / P8.omega1200;
+
+      // Si es el preset de arranque a 75 A (n = 0)
+      const isStartSim = (Ia >= 74.5 && Rreost <= 0.5);
+      const Ea = isStartSim ? 0 : Math.max(0, P8.Vt - Ia * P8.Ra);
+      const nRpm = isStartSim ? 0 : 1200 * (Ea / Ea1200);
+      const Tem = kPhi * Ia;
+
+      return { If, Fsh, Fser, Far, Fnet, IfEf, Ea, nRpm, Tem, isStartSim };
+    }
+
+    function onSimChange() {
+      appState.sim.Ia = parseFloat(document.getElementById('slider-ia').value);
+      appState.sim.Rreost = parseFloat(document.getElementById('slider-reost').value);
+      appState.sim.arOn = document.getElementById('chk-ar').checked;
+      appState.sim.seriesOn = document.getElementById('chk-series').checked;
+      updateSimUI();
+    }
+
+    function applySimPreset(Ia, Rreost, arOn, seriesOn, silent = false) {
+      appState.sim = { Ia, Rreost, arOn, seriesOn };
+      document.getElementById('slider-ia').value = Ia;
+      document.getElementById('slider-reost').value = Rreost;
+      document.getElementById('chk-ar').checked = arOn;
+      document.getElementById('chk-series').checked = seriesOn;
+      updateSimUI();
+    }
+
+    function updateSimUI() {
+      const s = appState.sim;
+      const r = calcSimPoint(s.Ia, s.Rreost, s.arOn, s.seriesOn);
+
+      document.getElementById('sim-ia-val').textContent = `${s.Ia.toFixed(1)} A`;
+      document.getElementById('sim-reost-val').textContent = `${s.Rreost.toFixed(1)} Ω (If=${r.If.toFixed(2)}A)`;
+
+      const badge = document.getElementById('sim-status-badge');
+      if (r.isStartSim) {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-amber-100 text-amber-800';
+        badge.textContent = 'ARRANQUE (n = 0)';
+      } else if (s.seriesOn) {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-emerald-100 text-emerald-800';
+        badge.textContent = 'COMPUESTO ACUMULATIVO';
+      } else if (s.arOn) {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-blue-100 text-blue-800';
+        badge.textContent = 'SHUNT CON AR';
+      } else {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-slate-200 text-slate-700';
+        badge.textContent = 'SHUNT IDEAL (SIN AR)';
+      }
+
+      document.getElementById('tel-n').textContent = `${r.nRpm.toFixed(0)} rpm`;
+      document.getElementById('tel-ea').textContent = `${r.Ea.toFixed(2)} V`;
+      document.getElementById('tel-tem').textContent = `${r.Tem.toFixed(2)} N·m`;
+      document.getElementById('tel-ifef').textContent = `${r.IfEf.toFixed(3)} A`;
+
+      // Barras FMM
+      const maxF = 210;
+      document.getElementById('fmm-net-text').textContent = `Fneta = ${r.Fnet.toFixed(1)} A-v`;
+      document.getElementById('bar-fsh').style.width = `${Math.min(100, (r.Fsh / maxF) * 100)}%`;
+      document.getElementById('val-fsh').textContent = r.Fsh.toFixed(1);
+      document.getElementById('bar-fser').style.width = `${Math.min(100, (r.Fser / maxF) * 100)}%`;
+      document.getElementById('val-fser').textContent = r.Fser.toFixed(1);
+      document.getElementById('bar-far').style.width = `${Math.min(100, (r.Far / maxF) * 100)}%`;
+      document.getElementById('val-far').textContent = `-${r.Far.toFixed(1)}`;
+
+      drawSpeedChart();
+    }
+
+    function drawSpeedChart() {
+      const canvas = document.getElementById('canvas-speed');
+      const res = setupHiDPI(canvas);
+      if (!res) return;
+      const { ctx, W, H } = res;
+      ctx.clearRect(0, 0, W, H);
+
+      const pad = { top: 20, right: 18, bottom: 30, left: 46 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const xMin = 0, xMax = 50;
+      const yMin = 1040, yMax = 1260;
+
+      const mapX = v => pad.left + ((v - xMin) / (xMax - xMin)) * plotW;
+      const mapY = v => pad.top + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+      // Grilla
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 9.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      [1050, 1100, 1150, 1200, 1250].forEach(v => {
+        const py = mapY(v);
+        ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + plotW, py); ctx.stroke();
+        ctx.fillText(`${v}`, pad.left - 5, py);
+      });
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      [0, 10, 20, 30, 37.5, 50].forEach(v => {
+        const px = mapX(v);
+        ctx.beginPath(); ctx.moveTo(px, pad.top); ctx.lineTo(px, pad.top + plotH); ctx.stroke();
+        ctx.fillText(`${v}A`, px, pad.top + plotH + 5);
+      });
+
+      const Rr = appState.sim.Rreost;
+      const plotLine = (arOn, serOn, color, width, dash = []) => {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        for (let ia = 0; ia <= 50; ia += 1.5) {
+          const pt = calcSimPoint(ia, Rr, arOn, serOn);
+          const px = mapX(ia);
+          const py = mapY(Math.max(yMin, Math.min(yMax, pt.nRpm)));
+          if (ia === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      // 3 curvas comparativas
+      plotLine(false, false, '#94a3b8', 1.8, [5, 4]); // Shunt sin AR
+      plotLine(true, false, '#2563eb', 2.4, []);      // Shunt con AR
+      plotLine(true, true, '#059669', 2.4, []);       // Compuesto acumulativo
+
+      // Punto operativo actual (si Ia <= 50 A)
+      if (appState.sim.Ia <= 50) {
+        const cur = calcSimPoint(appState.sim.Ia, Rr, appState.sim.arOn, appState.sim.seriesOn);
+        const cx = mapX(appState.sim.Ia);
+        const cy = mapY(Math.max(yMin, Math.min(yMax, cur.nRpm)));
+        ctx.fillStyle = 'rgba(79, 70, 229, 0.25)';
+        ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#4f46e5';
+        ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Leyenda superior compacta
+      ctx.font = '700 9px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#64748b'; ctx.fillText('--- Shunt sin AR', pad.left + 6, pad.top + 10);
+      ctx.fillStyle = '#2563eb'; ctx.fillText('— Shunt con AR', pad.left + 102, pad.top + 10);
+      ctx.fillStyle = '#059669'; ctx.fillText('— Compuesto', pad.left + 198, pad.top + 10);
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(pad.left, pad.top, plotW, plotH);
+    }
+
+    // =========================================================================
+    // MODAL DE AMPLIACIÓN
+    // =========================================================================
+    function openModal(mode) {
+      appState.modalMode = mode;
+      const modal = document.getElementById('zoom-modal');
+      const cSvg = document.getElementById('modal-circuit-svg');
+      const mWrap = document.getElementById('modal-mag-wrap');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (mode === 'circuit') {
+        document.getElementById('modal-title').textContent = `Circuito Equivalente — Paso ${appState.step} de 4`;
+        cSvg.classList.remove('hidden');
+        mWrap.classList.add('hidden');
+        renderCircuitSVG();
+      } else {
+        document.getElementById('modal-title').textContent = `Curva de Magnetización (Ea@1200 vs If) — Paso ${appState.step} de 4`;
+        cSvg.classList.add('hidden');
+        mWrap.classList.remove('hidden');
+        appState.magAnimProgress = 0;
+        drawMagCurveOnCanvas(document.getElementById('modal-mag-canvas'));
+      }
+    }
+
+    function closeModal() {
+      appState.modalMode = null;
+      const modal = document.getElementById('zoom-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function replayModalAnim() {
+      if (appState.modalMode === 'circuit') replayCircuitAnim();
+      else replayMagAnim();
+    }
+
+    // =========================================================================
+    // BUCLE DE ANIMACIÓN E INICIALIZACIÓN
+    // =========================================================================
+    function animateLoop() {
+      if (appState.step !== 3) {
+        appState.rotorDeg = (appState.rotorDeg + 2.0) % 360;
+        const rg = document.getElementById('shunt-rotor-g');
+        if (rg) rg.setAttribute('transform', `translate(490, 164) rotate(${appState.rotorDeg})`);
+      }
+
+      if (appState.magAnimProgress < 1) {
+        appState.magAnimProgress = Math.min(1, appState.magAnimProgress + 0.025);
+        drawMagCurveOnCanvas(document.getElementById('canvas-mag'));
+        if (appState.modalMode === 'mag') {
+          drawMagCurveOnCanvas(document.getElementById('modal-mag-canvas'));
+        }
+      }
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    window.addEventListener('resize', () => {
+      drawMagCurveOnCanvas(document.getElementById('canvas-mag'));
+      drawSpeedChart();
+      if (appState.modalMode === 'mag') {
+        drawMagCurveOnCanvas(document.getElementById('modal-mag-canvas'));
+      }
+    });
+
+    window.addEventListener('load', () => {
+      setupMagTooltip();
+      updateUI();
+      updateSimUI();
+      animateLoop();
+    });
+  </script>
+</body>
+</html>
